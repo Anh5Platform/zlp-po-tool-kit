@@ -37,7 +37,7 @@ Validates and prepares a local Agent Skill for safe contribution to this reposit
 
 #### onboard-personal-memory
 
-Onboards a person into portable, safe AI collaboration memory. This skill is useful infrastructure but is not part of the PO/PM MVP.
+Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and recommends the smallest useful next product-work step.
 
 Install with Codex:
 

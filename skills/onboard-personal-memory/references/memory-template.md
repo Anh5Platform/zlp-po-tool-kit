@@ -1,11 +1,16 @@
-# Personalised Memory Template
+# Portable AI Context Template
 
 Use this template when drafting portable AI memory. Omit empty sections and keep the final version concise.
 
 ## Portable Markdown
 
 ```markdown
-# Personalised AI Memory
+# Portable AI Working Context
+
+## Use and Boundaries
+- This profile contains durable collaboration preferences, not confidential project information.
+- Ask first before using information marked `Ask first`.
+- Do not store or reuse information marked `Do not store`.
 
 ## Role and Context
 - The user is ...
@@ -49,6 +54,24 @@ Use this template when drafting portable AI memory. Omit empty sections and keep
 - Do not store ...
 - Ask first before ...
 - Treat as contextual, not durable ...
+```
+
+## First-Run Summary
+
+```markdown
+## What I Understood
+- Role and current work:
+- Immediate goal:
+- Collaboration preferences:
+
+## Context Not Stored
+- Contextual:
+- Ask first:
+- Do not store:
+
+## Recommended Next Step
+- Recommended skill or product action:
+- Why it is the smallest useful next action:
 ```
 
 ## AGENTS.md or Coding Agent Format
@@ -108,6 +131,8 @@ Boundaries:
 - Does every line help the AI behave differently?
 - Is it durable enough to reuse across future conversations?
 - Is it safe to store?
+- Does it avoid treating personal preferences as evidence about a product decision?
+- Can another toolkit skill receive only the relevant sections?
 - Are technical preferences separated from role and collaboration preferences?
 - Are "ask first" and "do not store" boundaries explicit?
 - Could this fit into a smaller memory field if needed?

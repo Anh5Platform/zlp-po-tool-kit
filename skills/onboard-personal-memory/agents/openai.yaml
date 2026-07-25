@@ -1,4 +1,4 @@
 interface:
-  display_name: "Onboard Personal Memory"
-  short_description: "Build portable AI personal memory"
-  default_prompt: "Use $onboard-personal-memory to interview me and draft portable personalised memory for my AI agents."
+  display_name: "Start Product AI Onboarding"
+  short_description: "Set up portable AI working context"
+  default_prompt: "Use $onboard-personal-memory to help me set up safe, portable AI context and choose my next product-work step."
