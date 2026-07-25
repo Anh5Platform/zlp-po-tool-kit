@@ -27,14 +27,6 @@ Read the [project charter](docs/PROJECT-CHARTER.md) for the intended outcome, pr
 
 The initial release is deliberately narrow: four validated skills, rather than a broad catalogue of untested prompts.
 
-## Agents
-
-### User Interview Copilot
-
-ChatGPT agent instructions for a Product Owner interview copilot. The agent supports three phases: pre-interview preparation, live voice/transcript follow-up support, and post-interview synthesis into Confluence-ready Markdown.
-
-Agent files: `agents/user-interview-copilot/`
-
 ## Skills
 
 ### Available
