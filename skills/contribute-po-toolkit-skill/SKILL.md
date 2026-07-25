@@ -14,7 +14,7 @@ This workflow requires a filesystem-capable agent with Python 3 and Git. Network
 
 Obtain the absolute path to the local skill directory, the local clone of `zlp-po-tool-kit`, and whether this is a new skill or an update to a named existing skill.
 
-If the contributor has not explicitly authorised an external push in the current request, prepare the branch and show the exact push command instead. Never force-push, commit directly to the default branch, or include unrelated repository changes.
+If the contributor has not explicitly authorised an external push in the current request, prepare the branch and show the exact push command instead. Never force-push, commit or push directly to the default branch, merge a pull request, or include unrelated repository changes.
 
 ## Phase 1 — Validate
 
@@ -86,4 +86,4 @@ Run the candidate validator again against the copied skill, then run `git diff -
 
 ### Push safely
 
-When authorised, push the new branch with `git push -u origin contribute/<skill-name>`. Report the branch, commit, changed files, validation result, and remaining limitations. If GitHub CLI is available and the contributor asks for it, create a pull request; otherwise provide the branch comparison URL or next command. Do not merge or publish a release unless explicitly asked.
+When authorised, push the new branch with `git push -u origin contribute/<skill-name>`. Create or provide a pull request for an authorised maintainer to review. Report the branch, commit, changed files, validation result, and remaining limitations. Do not merge or publish a release unless explicitly asked and the repository rules permit it.

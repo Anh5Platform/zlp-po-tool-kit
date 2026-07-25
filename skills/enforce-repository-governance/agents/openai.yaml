@@ -1,0 +1,4 @@
+interface:
+  display_name: "Enforce Repository Governance"
+  short_description: "Set and audit protected contribution rules"
+  default_prompt: "Use $enforce-repository-governance to protect the default branch and require pull-request contributions."

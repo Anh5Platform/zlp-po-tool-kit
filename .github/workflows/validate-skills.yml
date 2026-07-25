@@ -1,0 +1,25 @@
+name: Validate skills
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate skills
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate Agent Skills
+        run: |
+          set -euo pipefail
+          for skill in skills/*; do
+            test -d "$skill" || continue
+            python3 skills/contribute-po-toolkit-skill/scripts/validate_candidate.py "$skill"
+          done

@@ -2,6 +2,10 @@
 
 Thank you for improving the toolkit. Contributions should improve a real PO/PM decision or workflow, not simply add another prompt.
 
+## Protected branch policy
+
+Do not push or merge directly to `main`. Create a branch, submit a pull request, obtain review, and wait for required checks to pass. Only an authorised maintainer may merge an approved pull request. See [repository governance](docs/REPOSITORY-GOVERNANCE.md) for the standard and its enforcement limits.
+
 ## Before creating a skill
 
 Write a short issue or proposal answering:
@@ -40,7 +44,7 @@ Reviewers assess contributions for usefulness, clarity, evidence discipline, cri
 2. Test it against at least two realistic cases, including one incomplete or ambiguous input.
 3. Record observed failure modes and changes made.
 4. Update the README or roadmap if the public catalogue changes.
-5. Submit a pull request that explains the user job, evidence from testing, and known limitations.
+5. Submit a pull request that explains the user job, evidence from testing, and known limitations. Do not merge it yourself unless you are the authorised maintainer and the repository rules permit it.
 
 ## Conduct
 

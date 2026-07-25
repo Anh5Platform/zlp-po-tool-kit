@@ -17,6 +17,8 @@ This toolkit standardises reusable workflows that:
 
 Read the [project charter](docs/PROJECT-CHARTER.md) for the intended outcome, principles, MVP, and measures of success. The [roadmap](docs/ROADMAP.md) is the working delivery plan.
 
+All changes use the [repository governance standard](docs/REPOSITORY-GOVERNANCE.md): branch, pull request, review, and required validation before merge.
+
 ## Scope
 
 | Area | Intended jobs |
@@ -34,6 +36,10 @@ The initial release is deliberately narrow: four validated skills, rather than a
 #### contribute-po-toolkit-skill
 
 Validates and prepares a local Agent Skill for safe contribution to this repository. It checks the current catalogue for overlap, assesses product value and critical-thinking quality, screens for confidential material, normalises the skill into the repository structure, and prepares a focused branch push.
+
+#### enforce-repository-governance
+
+Audits and standardises protected-branch contribution controls. It distinguishes repository guidance from GitHub-enforced rules and provides a baseline ruleset for pull-request-only changes.
 
 #### onboard-personal-memory
 
