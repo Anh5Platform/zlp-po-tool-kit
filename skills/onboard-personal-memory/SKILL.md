@@ -1,6 +1,7 @@
 ---
 name: onboard-personal-memory
 description: Step-by-step onboarding workflow for interviewing a person and turning the answers into portable personalised memory for AI agents such as Codex, Claude, ChatGPT, Antigravity, or other assistants. Use when a user wants to create, refresh, audit, or migrate AI memory/profile context covering role, goals, communication preferences, decision style, technical preferences, tool stacks, collaboration norms, privacy boundaries, and agent-specific memory formats.
+license: MIT
 ---
 
 # Onboard Personal Memory

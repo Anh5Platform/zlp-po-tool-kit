@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contribute PO Toolkit Skill"
+  short_description: "Validate and publish a PO toolkit skill"
+  default_prompt: "Use $contribute-po-toolkit-skill to validate and contribute my local skill to ZLP PO Tool Kit."

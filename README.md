@@ -1,6 +1,31 @@
 # ZLP PO Tool Kit
 
-Product Owner tools, agent instructions, and workflow assets.
+An open-source collection of practical AI skills for Product Owners and Product Managers. It supports discovery and delivery work while deliberately improving judgement—not just producing artefacts faster.
+
+Skills follow the open [Agent Skills standard](https://agentskills.io/specification): each skill has one portable `SKILL.md` workflow that can be shared across compatible AI agents. Optional folders contain resources or platform-specific UI metadata; they never replace or fork the core workflow. See the [portable skill standard](docs/PORTABLE-SKILL-STANDARD.md).
+
+## The problem
+
+PO/PM work contains repeated, high-effort tasks: framing ambiguous problems, planning discovery, turning evidence into decisions, writing requirements, and preparing delivery. Generic AI can accelerate drafts, but it often makes weak assumptions invisible and produces polished output without sufficient evidence.
+
+This toolkit standardises reusable workflows that:
+
+- reduce manual preparation and rework;
+- expose assumptions, gaps, trade-offs, and risks;
+- keep the human accountable for product decisions; and
+- produce artefacts that teams can use immediately.
+
+Read the [project charter](docs/PROJECT-CHARTER.md) for the intended outcome, principles, MVP, and measures of success. The [roadmap](docs/ROADMAP.md) is the working delivery plan.
+
+## Scope
+
+| Area | Intended jobs |
+| --- | --- |
+| Discovery | Frame problems, design research, synthesise evidence, test assumptions, and choose opportunities. |
+| Delivery | Challenge requirements, structure backlog items, define acceptance criteria, prioritise, and assess release readiness. |
+| Product judgement | Apply evidence and decision checks across both areas. This is a cross-cutting capability, not a separate phase. |
+
+The initial release is deliberately narrow: four validated skills, rather than a broad catalogue of untested prompts.
 
 ## Agents
 
@@ -12,12 +37,47 @@ Agent files: `agents/user-interview-copilot/`
 
 ## Skills
 
-### onboard-personal-memory
+### Available
 
-Step-by-step onboarding workflow for interviewing a person and turning the answers into portable personalised memory for AI agents such as Codex, Claude, ChatGPT, Antigravity, and other assistants.
+#### contribute-po-toolkit-skill
+
+Validates and prepares a local Agent Skill for safe contribution to this repository. It checks the current catalogue for overlap, assesses product value and critical-thinking quality, screens for confidential material, normalises the skill into the repository structure, and prepares a focused branch push.
+
+#### onboard-personal-memory
+
+Onboards a person into portable, safe AI collaboration memory. This skill is useful infrastructure but is not part of the PO/PM MVP.
 
 Install with Codex:
 
 ```bash
 python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py --repo anhnguyen765/zlp-po-tool-kit --path skills/onboard-personal-memory
 ```
+
+### Planned MVP
+
+- `frame-product-problem` — converts an input request into a testable problem brief and identifies missing evidence.
+- `plan-product-discovery` — creates a decision-led research plan, including assumptions and recruitment constraints.
+- `challenge-product-requirement` — reviews a PRD or feature request for ambiguity, evidence gaps, failure modes, and outcome alignment.
+- `define-delivery-slice` — turns a validated requirement into a thin vertical slice with acceptance criteria, dependencies, and open questions.
+
+See the [skill backlog](docs/ROADMAP.md#skill-backlog) for acceptance criteria and sequencing.
+
+## Repository structure
+
+```text
+skills/<skill-name>/
+  SKILL.md                 # Portable workflow instructions and quality gates
+  scripts/                 # Optional, self-contained deterministic automation
+  references/              # Optional checklists, templates, examples
+  assets/                  # Optional static resources
+  agents/openai.yaml       # Optional Codex UI metadata, not core instructions
+docs/                      # Product decisions, roadmap, and contribution guidance
+```
+
+## Contributing
+
+Before proposing a skill, read [CONTRIBUTING.md](CONTRIBUTING.md). A skill must solve a specific PO/PM job, make its required inputs and limits explicit, and include a quality bar—not merely wrap a generic prompt.
+
+## Licence
+
+This project is licensed under the terms in [LICENSE](LICENSE).
