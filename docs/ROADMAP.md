@@ -1,17 +1,8 @@
 # Roadmap
 
-## Recommended approach
+## Current focus
 
-Run a four-week internal validation cycle before committing to a public launch. This trades a small delay for evidence that the toolkit solves real jobs rather than collecting attractive prompts. Publish the repository structure and charter early if desired, but label unvalidated skills as experimental.
-
-## Four-week plan
-
-| Week | Outcome | PIC responsibilities | Exit criteria |
-| --- | --- | --- | --- |
-| 1 — Define | One priority workflow and baseline are agreed. | Recruit 4–6 pilot users, collect 2–3 representative cases, define a baseline and evaluation rubric. | Pilot brief and first skill specification approved. |
-| 2 — Build | First two skills are testable. | Draft workflows, add examples and guardrails, facilitate usability tests, log failures. | Each skill tested on at least two cases. |
-| 3 — Validate | Evidence determines what to keep or change. | Compare time and quality with baseline, interview pilot users, revise or stop weak skills. | Decision recorded for each of the first two skills. |
-| 4 — Package | MVP is ready for internal reuse and an open-source decision. | Complete the second pair, write contribution guidance, publish changelog and evaluation summaries. | Four skills have a documented status and release decision. |
+Validate a small number of high-value discovery and delivery skills with real product work. A skill remains experimental until it demonstrates practical usefulness, evidence discipline, and critical-thinking value.
 
 ## Skill backlog
 
@@ -47,20 +38,4 @@ Score each pilot run from 1 (weak) to 5 (strong):
 - Efficiency: does it reduce meaningful preparation or rework time?
 
 Do not promote a skill that scores below 3 on evidence discipline or challenge quality, even if users consider it fast.
-
-## Decision log template
-
-Use this record for each weekly review:
-
-```markdown
-## [Date] — [Decision]
-
-**Context:**
-**Evidence reviewed:**
-**Decision:**
-**Why:**
-**Risks / assumptions:**
-**Owner and next action:**
-**Review date:**
-```
 
