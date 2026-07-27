@@ -80,7 +80,7 @@ The normaliser refuses unknown top-level files. Resolve those files rather than 
 
 Confirm the toolkit worktree is clean except for intentionally included files. Create a descriptive branch from the fetched default branch, for example `contribute/<skill-name>`. Copy the staged skill to `skills/<skill-name>/`.
 
-Update `README.md` with the validated user job and value proposition. Keep it factual and concise. Update `docs/ROADMAP.md` only if the contribution changes a roadmap decision.
+Update `README.md` with the validated user job and value proposition. Keep it factual and concise.
 
 Run the candidate validator again against the copied skill, then run `git diff --check` and inspect `git status --short`. Review the diff for unrelated files, sensitive content, and documentation accuracy. Stage only intentional files and create one focused commit.
 
