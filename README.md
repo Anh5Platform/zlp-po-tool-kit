@@ -41,6 +41,10 @@ Validates and prepares a local Agent Skill for safe contribution to this reposit
 
 Audits and standardises protected-branch contribution controls. It distinguishes repository guidance from GitHub-enforced rules and provides a baseline ruleset for pull-request-only changes.
 
+#### memo
+
+Prepares initiatives and proposals for leadership discussion as an evidence-based alternative to slides. It pressure-tests assumptions, compares credible alternatives, and recommends whether to proceed, run validation, or defer.
+
 #### onboard-personal-memory
 
 Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and recommends the smallest useful next product-work step.
