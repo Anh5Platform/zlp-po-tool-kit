@@ -54,14 +54,15 @@ Use this template when drafting portable AI memory. Omit empty sections and keep
 - Do not store ...
 - Ask first before ...
 - Treat as contextual, not durable ...
+- Never include API keys, tokens, credentials, private endpoints, or account details.
 ```
 
 ## First-Run Summary
 
 ```markdown
 ## What I Understood
-- Role and current work:
-- Immediate goal:
+- Role and recurring work:
+- Ongoing support needs:
 - Collaboration preferences:
 
 ## Context Not Stored
@@ -69,9 +70,15 @@ Use this template when drafting portable AI memory. Omit empty sections and keep
 - Ask first:
 - Do not store:
 
-## Recommended Next Step
+## Integration Setup (Optional)
+- Requested integration and intended job:
+- Approved local tooling or documentation path:
+- Credential handling: user configures locally; no secret was shared or stored.
+- Readiness and next non-secret action:
+
+## Recommended Starting Step
 - Recommended skill or product action:
-- Why it is the smallest useful next action:
+- Why it is a useful first action for ongoing support:
 ```
 
 ## AGENTS.md or Coding Agent Format
