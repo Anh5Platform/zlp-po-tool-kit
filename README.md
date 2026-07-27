@@ -33,7 +33,7 @@ This toolkit standardises reusable workflows that:
 - keep the human accountable for product decisions; and
 - produce artefacts that teams can use immediately.
 
-Read the [project charter](docs/PROJECT-CHARTER.md) for the intended outcome, principles, MVP, and measures of success. The [roadmap](docs/ROADMAP.md) is the working delivery plan.
+Read the [project charter](docs/PROJECT-CHARTER.md) for the intended outcome, principles, MVP, and measures of success.
 
 All changes use the [repository governance standard](docs/REPOSITORY-GOVERNANCE.md): branch, pull request, review, and required validation before merge.
 
@@ -45,7 +45,7 @@ All changes use the [repository governance standard](docs/REPOSITORY-GOVERNANCE.
 | Delivery | Challenge requirements, structure backlog items, define acceptance criteria, prioritise, and assess release readiness. |
 | Product judgement | Apply evidence and decision checks across both areas. This is a cross-cutting capability, not a separate phase. |
 
-The initial release is deliberately narrow: four validated skills, rather than a broad catalogue of untested prompts.
+The toolkit favours a small validated catalogue over a broad catalogue of untested prompts.
 
 ## Skills
 
@@ -67,15 +67,6 @@ Prepares initiatives and proposals for leadership discussion as an evidence-base
 
 Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and can prepare an opt-in local setup plan for approved Jira or Confluence tooling without storing credentials.
 
-### Planned MVP
-
-- `frame-product-problem` — converts an input request into a testable problem brief and identifies missing evidence.
-- `plan-product-discovery` — creates a decision-led research plan, including assumptions and recruitment constraints.
-- `challenge-product-requirement` — reviews a PRD or feature request for ambiguity, evidence gaps, failure modes, and outcome alignment.
-- `define-delivery-slice` — turns a validated requirement into a thin vertical slice with acceptance criteria, dependencies, and open questions.
-
-See the [skill backlog](docs/ROADMAP.md#skill-backlog) for acceptance criteria and sequencing.
-
 ## Repository structure
 
 ```text
@@ -85,7 +76,7 @@ skills/<skill-name>/
   references/              # Optional checklists, templates, examples
   assets/                  # Optional static resources
   agents/openai.yaml       # Optional Codex UI metadata, not core instructions
-docs/                      # Product decisions, roadmap, and contribution guidance
+docs/                      # Project charter and contribution guidance
 ```
 
 ## Contributing

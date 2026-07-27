@@ -16,7 +16,7 @@ Write a short issue or proposal answering:
 4. What harm can result from a weak or overconfident output?
 5. How will we test that the skill is useful?
 
-Check the roadmap first to avoid duplicates.
+Check the existing skill catalogue and open contribution work first to avoid duplicates.
 
 ## Skill quality checklist
 
@@ -43,7 +43,7 @@ Reviewers assess contributions for usefulness, clarity, evidence discipline, cri
 1. Create or update one focused skill.
 2. Test it against at least two realistic cases, including one incomplete or ambiguous input.
 3. Record observed failure modes and changes made.
-4. Update the README or roadmap if the public catalogue changes.
+4. Update the README if the public catalogue changes.
 5. Submit a pull request that explains the user job, evidence from testing, and known limitations. Do not merge it yourself unless you are the authorised maintainer and the repository rules permit it.
 
 ## Conduct
