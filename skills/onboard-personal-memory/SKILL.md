@@ -6,7 +6,7 @@ license: MIT
 
 # Onboard a New User and Create Portable AI Context
 
-Help a new user start product work with AI safely and effectively. Produce one portable working-context profile that every toolkit skill can use; create an agent-specific adaptation only when the user asks for one.
+Help a new user start product work with AI safely and effectively. Produce one portable working-context profile that every toolkit skill can use; optionally prepare a safe local-integration setup plan for approved tools such as Jira or Confluence. Create an agent-specific adaptation only when the user asks for one.
 
 ## First-run experience
 
@@ -14,8 +14,10 @@ Start with a short orientation in plain language:
 
 1. Explain that this toolkit helps POs and PMs make better discovery and delivery decisions, not merely produce documents faster.
 2. Explain that the onboarding output records durable preferences and boundaries; it does not replace product or project context.
-3. State that the user should not share secrets, customer data, credentials, or confidential material during onboarding.
+3. State that the user should not share secrets, API keys, tokens, customer data, credentials, or confidential material during onboarding. API-key setup happens locally and privately; never ask the user to paste a secret into the conversation.
 4. Offer a choice of pace: **quick start** (five minutes), **full profile** (progressive interview), or **refresh** (review an existing profile). Default to quick start if the user is unsure.
+
+After the chosen profile flow, offer optional **integration setup** only if the user wants to connect existing local tooling or an approved service.
 
 Do not present a long questionnaire. Ask up to three focused questions at a time, summarise what was learned, and let the user correct it before continuing.
 
@@ -25,8 +27,8 @@ Do not present a long questionnaire. Ask up to three focused questions at a time
 
 Ask only:
 
-1. What product role, domain, and current type of work should AI understand?
-2. What outcome would make AI assistance useful this week?
+1. What product role, domain, core responsibilities, and recurring work should AI understand?
+2. What ongoing outcomes or product responsibilities should AI help with over time?
 3. How should AI communicate, challenge assumptions, and handle uncertainty?
 
 Draft a minimal portable profile. Then recommend one appropriate next toolkit skill or a concrete next product action. Mark uncollected areas as unknown; do not infer them.
@@ -42,6 +44,7 @@ Use these rounds. Skip a round when it does not materially improve future assist
 5. **Communication:** language, tone, structure, and audiences.
 6. **Technical context:** tools, stack, validation expectations, and operational constraints—only when relevant.
 7. **Privacy and boundaries:** durable versus contextual information, exclusions, and consent for agent-specific copies.
+8. **Integrations (optional):** desired service, intended read-only job, approved local tooling, and whether to prepare a local setup plan. Record only the service name and behavioural preference; never collect credentials, tokens, private URLs, or account details.
 
 ### Refresh
 
@@ -58,6 +61,20 @@ Label information explicitly:
 
 Treat the following as `Do not store` unless the user clearly authorises otherwise: credentials, authentication tokens, customer or employee data, private documents, confidential roadmaps, non-public metrics, and personal information unrelated to better AI collaboration.
 
+Treat integration endpoints, account emails, project keys, spaces, and search results as contextual unless the user explicitly approves their reuse. They are not portable memory.
+
+## Optional integration setup
+
+Read [the integration setup guide](references/integration-setup.md) only when the user asks to connect or configure a service.
+
+Use this flow:
+
+1. Confirm the integration, intended job, and whether read-only access is sufficient. Ask before installing software, cloning a repository, configuring a connector, or making a network request.
+2. Inspect user-approved local tooling or documentation before proposing commands. Do not copy precompiled binaries or vendor tool source into a skill without an explicit dependency and maintenance decision.
+3. Tell the user to create or update credentials directly in a local secret store or a Git-ignored environment file. Never request, display, log, commit, or retain the secret value.
+4. Configure the minimum required access scope. Prefer a read-only validation call that does not retrieve broad or sensitive content; redact identifiers from any shared output.
+5. Record only the integration's readiness, approved tool path, and next non-secret action in the onboarding output. If setup cannot proceed safely, provide a plan and leave the profile usable without the integration.
+
 ## Create the outputs
 
 Read [the memory template](references/memory-template.md). Return these sections in this order:
@@ -65,8 +82,9 @@ Read [the memory template](references/memory-template.md). Return these sections
 1. **What I understood:** a concise, user-verifiable summary.
 2. **Portable AI context:** a Markdown profile containing only durable, safe information.
 3. **Context not stored:** contextual, ask-first, and excluded information, with reasons.
-4. **Recommended next step:** one relevant toolkit skill or a product-work action, and why it matches the user's immediate goal.
-5. **Optional adaptations:** create an `AGENTS.md`, ChatGPT custom-instructions version, Claude project instructions, or another requested adaptation only after the portable version is approved.
+4. **Integration setup (optional):** readiness, local tool path, and next non-secret action; do not include credentials or private endpoints.
+5. **Recommended starting step:** one relevant toolkit skill or product-work action that begins the user's ongoing support workflow.
+6. **Optional adaptations:** create an `AGENTS.md`, ChatGPT custom-instructions version, Claude project instructions, or another requested adaptation only after the portable version is approved.
 
 Keep the portable profile concise and behavioural. Use directives that change how an agent works, such as “State assumptions and evidence gaps”, not biography or praise.
 

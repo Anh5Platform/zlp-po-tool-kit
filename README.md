@@ -4,6 +4,24 @@ An open-source collection of practical AI skills for Product Owners and Product 
 
 Skills follow the open [Agent Skills standard](https://agentskills.io/specification): each skill has one portable `SKILL.md` workflow that can be shared across compatible AI agents. Optional folders contain resources or platform-specific UI metadata; they never replace or fork the core workflow. See the [portable skill standard](docs/PORTABLE-SKILL-STANDARD.md).
 
+## Get started
+
+You do not need to understand the toolkit, files, or integrations before you begin. Copy this prompt into an AI assistant that has this toolkit available:
+
+> Use $onboard-personal-memory to help me set up an ongoing AI assistant for my Product Owner or Product Manager work. I am a [your role] working on [your product area]. I want continuing help with [my recurring responsibilities and outcomes]. Communicate in [your preferred language and style], challenge my assumptions, and clearly state uncertainty. Ask me only the most useful questions first.
+
+Then:
+
+1. Answer the assistant's short questions about your role, goal, and working style.
+2. Review the short profile it creates and correct anything that is wrong.
+3. Bring it a real piece of work. For example: “Help me prepare this proposal for the leadership meeting.”
+
+If you later want help with Jira or Confluence, use this prompt. Do not paste passwords, API keys, or private links into chat:
+
+> I want help using Jira or Confluence for [the task I want to do]. Please create a safe setup plan. Do not ask me to share any password, API key, token, private link, or customer information in this chat. Ask before changing anything or connecting to an external service.
+
+Connecting an external service is optional. You can use every core skill without it.
+
 ## The problem
 
 PO/PM work contains repeated, high-effort tasks: framing ambiguous problems, planning discovery, turning evidence into decisions, writing requirements, and preparing delivery. Generic AI can accelerate drafts, but it often makes weak assumptions invisible and produces polished output without sufficient evidence.
@@ -47,13 +65,7 @@ Prepares initiatives and proposals for leadership discussion as an evidence-base
 
 #### onboard-personal-memory
 
-Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and recommends the smallest useful next product-work step.
-
-Install with Codex:
-
-```bash
-python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py --repo anhnguyen765/zlp-po-tool-kit --path skills/onboard-personal-memory
-```
+Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and can prepare an opt-in local setup plan for approved Jira or Confluence tooling without storing credentials.
 
 ### Planned MVP
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Start Product AI Onboarding"
-  short_description: "Set up portable AI working context"
-  default_prompt: "Use $onboard-personal-memory to help me set up safe, portable AI context and choose my next product-work step."
+  short_description: "Set up AI context and integrations safely"
+  default_prompt: "Use $onboard-personal-memory to set up portable AI context and an optional safe Jira or Confluence integration plan."
