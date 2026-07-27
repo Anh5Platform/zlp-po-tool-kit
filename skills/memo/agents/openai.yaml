@@ -1,0 +1,4 @@
+interface:
+  display_name: "Strategic Decision Memo"
+  short_description: "Prepare leadership-ready initiative memos"
+  default_prompt: "Use $memo to pressure-test my initiative and prepare a leadership decision memo."
