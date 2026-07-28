@@ -16,8 +16,6 @@ Then:
 2. Review the short profile it creates and correct anything that is wrong.
 3. Bring it a real piece of work. For example: “Help me prepare this proposal for the leadership meeting.”
 
-For a repository-wide local Jira and Confluence configuration, follow [SETUP.md](SETUP.md). Keep `.env` local and never paste its contents into an AI chat.
-
 If you later want help with Jira or Confluence, use this prompt. Do not paste passwords, API keys, or private links into chat:
 
 > I want help using Jira or Confluence for [the task I want to do]. Please create a safe setup plan. Do not ask me to share any password, API key, token, private link, or customer information in this chat. Ask before changing anything or connecting to an external service.
@@ -60,10 +58,6 @@ Validates and prepares a local Agent Skill for safe contribution to this reposit
 #### enforce-repository-governance
 
 Audits and standardises protected-branch contribution controls. It distinguishes repository guidance from GitHub-enforced rules and provides a baseline ruleset for pull-request-only changes.
-
-#### fetch-atlassian-data
-
-Retrieves scoped, read-only Jira and Confluence evidence through a portable Python CLI or an approved connector. It provides stable JSON for cross-agent workflows, a human-readable Markdown option, explicit pagination and provenance, and safe local credential handling across Windows, macOS, and Linux.
 
 #### memo
 
