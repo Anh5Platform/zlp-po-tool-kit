@@ -1,0 +1,12 @@
+# Local secrets and environment-specific configuration
+.env
+.env.*
+!.env.example
+
+# Python runtime artefacts
+__pycache__/
+*.py[cod]
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db

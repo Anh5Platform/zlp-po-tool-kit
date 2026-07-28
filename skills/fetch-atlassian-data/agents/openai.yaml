@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fetch Atlassian Data"
+  short_description: "Fetch read-only Jira and Confluence data"
+  default_prompt: "Use $fetch-atlassian-data to retrieve the Jira or Confluence evidence needed for this task."
