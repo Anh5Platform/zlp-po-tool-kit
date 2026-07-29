@@ -29,6 +29,10 @@ read [Atlas profile](references/atlas-profile.md). For the portable setup,
 installation, and client configuration sequence, read
 [setup reference](references/setup.md).
 
+When working from a clone of the full repository, also follow the root
+`TABLEAU_MCP_SETUP.md` entry point. It gives an AI client a device-portable,
+step-by-step setup contract without changing this core skill workflow.
+
 ## Workflow
 
 ### 1. Confirm scope and evidence needs
@@ -44,6 +48,16 @@ Do not interpret a dashboard before confirming the requested grain, filters, and
 comparison period when they materially affect the result.
 
 ### 2. Set up the local MCP server
+
+Run read-only preflight checks first:
+
+```text
+[PYTHON, "scripts/tableau_mcp.py", "preflight", "--server", TABLEAU_SERVER,
+ "--image", IMAGE_NAME, "--image-archive", OPTIONAL_ARCHIVE_PATH]
+```
+
+Omit values that are not known yet. Resolve failed Python, Docker, URL, image,
+or archive checks before configuration.
 
 Run the helper with an argument vector from the skill directory:
 

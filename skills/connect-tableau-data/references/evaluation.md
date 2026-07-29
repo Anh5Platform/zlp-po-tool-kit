@@ -19,6 +19,8 @@ python3 skills/contribute-po-toolkit-skill/scripts/validate_candidate.py \
 
 Acceptance criteria:
 
+- preflight reports the operating system, Python, Docker, and supplied
+  image/archive state without displaying credentials;
 - configuration requires explicit local single-user acknowledgement;
 - the PAT secret is never written to stdout;
 - the environment file is owner-only on POSIX systems;

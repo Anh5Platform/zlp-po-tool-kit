@@ -49,9 +49,9 @@ class TableauMcpTests(unittest.TestCase):
                 force=False,
             )
             stdout = io.StringIO()
-            with patch.object(tool.getpass, "getpass", return_value="top-secret"), (
-                redirect_stdout(stdout)
-            ):
+            with patch.object(
+                tool.getpass, "getpass", return_value="top-secret"
+            ), patch.object(tool.os, "fchmod", None), redirect_stdout(stdout):
                 tool.write_config(args)
             content = path.read_text(encoding="utf-8")
             self.assertIn("PAT_VALUE=top-secret", content)
@@ -116,6 +116,52 @@ class TableauMcpTests(unittest.TestCase):
         command = run.call_args.args[0]
         self.assertIn("127.0.0.1:3927:3927", command)
         self.assertNotIn("0.0.0.0:3927:3927", command)
+
+    def test_preflight_without_docker_reports_safe_failure(self) -> None:
+        args = argparse.Namespace(
+            server="https://tableau.example.com",
+            image=None,
+            image_archive=None,
+            env_file="/path/that/does/not/exist/tableau.env",
+        )
+        stdout = io.StringIO()
+        with patch.object(tool.shutil, "which", return_value=None), redirect_stdout(
+            stdout
+        ):
+            with self.assertRaises(tool.ToolError):
+                tool.preflight(args)
+        output = stdout.getvalue()
+        self.assertIn("Docker executable was not found", output)
+        self.assertIn("valid HTTPS origin", output)
+        self.assertNotIn("PAT_VALUE", output)
+
+    def test_preflight_accepts_archive_before_image_is_loaded(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "approved-image.tar"
+            archive.write_bytes(b"test archive placeholder")
+            args = argparse.Namespace(
+                server=None,
+                image="tableau-mcp:approved",
+                image_archive=str(archive),
+                env_file=str(Path(directory) / "missing.env"),
+            )
+            stdout = io.StringIO()
+            completed = tool.subprocess.CompletedProcess(
+                ["docker", "version"], returncode=0, stdout="", stderr=""
+            )
+            with patch.object(
+                tool.shutil, "which", return_value="/usr/local/bin/docker"
+            ), patch.object(
+                tool, "run_command", return_value=completed
+            ), patch.object(
+                tool, "image_exists", return_value=False
+            ), redirect_stdout(
+                stdout
+            ):
+                tool.preflight(args)
+            output = stdout.getvalue()
+            self.assertIn("Image archive is readable", output)
+            self.assertIn("supplied archive can be loaded", output)
 
 
 if __name__ == "__main__":

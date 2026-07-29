@@ -1,5 +1,18 @@
 # Portable setup and installation
 
+When the full repository is available, start with the root
+`TABLEAU_MCP_SETUP.md`. It is written as a step-by-step contract for the user's
+AI client across macOS, Windows, and Linux.
+
+Run preflight before changing local state:
+
+```text
+python3 skills/connect-tableau-data/scripts/tableau_mcp.py preflight
+```
+
+Use `py -3` instead of `python3` on Windows. Pass `--server`, `--image`, and
+`--image-archive` when those values are already known.
+
 ## Install the skill
 
 The repository copy is the source of truth. For Codex on macOS or Linux, create
@@ -37,6 +50,9 @@ The helper writes `tableau.env` outside the repository:
 
 Override it with `--env-file` when organisation policy requires another
 protected location. Do not place it inside a Git working tree.
+On a shared Windows device, have the user or device administrator restrict the
+file to the current Windows account; POSIX file modes do not configure Windows
+ACLs.
 
 ## Configure and deploy
 

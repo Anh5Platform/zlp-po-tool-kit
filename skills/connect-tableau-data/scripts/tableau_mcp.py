@@ -7,6 +7,8 @@ import argparse
 import getpass
 import json
 import os
+import platform
+import shutil
 import stat
 import subprocess
 import sys
@@ -117,7 +119,9 @@ def write_config(args: argparse.Namespace) -> None:
     )
     descriptor, temporary_name = tempfile.mkstemp(prefix=".tableau.", dir=path.parent)
     try:
-        os.fchmod(descriptor, stat.S_IRUSR | stat.S_IWUSR)
+        fchmod = getattr(os, "fchmod", None)
+        if fchmod is not None:
+            fchmod(descriptor, stat.S_IRUSR | stat.S_IWUSR)
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             stream.write(content)
         os.replace(temporary_name, path)
@@ -168,6 +172,83 @@ def load_image(archive: str | None) -> None:
     if not path.is_file():
         raise ToolError(f"image archive not found: {path}")
     run_command(["docker", "load", "--input", str(path)])
+
+
+def preflight(args: argparse.Namespace) -> None:
+    failures = 0
+    python_version = sys.version_info
+    print(
+        "[ok] Platform: "
+        f"{platform.system()} {platform.release()} ({platform.machine() or 'unknown architecture'})"
+    )
+    if python_version >= (3, 9):
+        print(
+            f"[ok] Python {python_version.major}.{python_version.minor} "
+            f"via {sys.executable}"
+        )
+    else:
+        print(
+            f"[fail] Python 3.9 or newer is required; found "
+            f"{python_version.major}.{python_version.minor}"
+        )
+        failures += 1
+
+    docker_available = shutil.which("docker") is not None
+    docker_ready = False
+    if not docker_available:
+        print("[fail] Docker executable was not found")
+        failures += 1
+    else:
+        docker = run_command(["docker", "version"], capture=True, check=False)
+        docker_ready = docker.returncode == 0
+        if docker_ready:
+            print("[ok] Docker client and daemon are available")
+        else:
+            print("[fail] Docker is installed but the daemon is unavailable")
+            failures += 1
+
+    if args.server:
+        server = validate_server(args.server)
+        print(f"[ok] Tableau server is a valid HTTPS origin: {server}")
+
+    if args.image_archive:
+        archive = Path(args.image_archive).expanduser().resolve()
+        if archive.is_file():
+            print(f"[ok] Image archive is readable: {archive}")
+        else:
+            print(f"[fail] Image archive not found: {archive}")
+            failures += 1
+
+    if args.image:
+        image = validate_plain_value("image", args.image)
+        if not docker_ready:
+            print(f"[skip] Cannot inspect Docker image until Docker is ready: {image}")
+        elif image_exists(image):
+            print(f"[ok] Approved Docker image is loaded: {image}")
+        elif args.image_archive:
+            print(f"[ok] Docker image is not loaded yet; the supplied archive can be loaded")
+        else:
+            print(f"[fail] Docker image is not loaded and no archive was supplied: {image}")
+            failures += 1
+
+    env_file = Path(args.env_file).expanduser().resolve()
+    if env_file.exists():
+        try:
+            required_config(env_file)
+            print(f"[ok] Existing local configuration is complete: {env_file}")
+            if os.name != "nt" and stat.S_IMODE(env_file.stat().st_mode) & 0o077:
+                print("[fail] Existing local configuration permissions are too broad")
+                failures += 1
+            elif os.name != "nt":
+                print("[ok] Existing local configuration permissions are restricted")
+        except (ToolError, ValueError) as error:
+            print(f"[fail] Existing local configuration is invalid: {error}")
+            failures += 1
+    else:
+        print(f"[info] Local configuration has not been created yet: {env_file}")
+
+    if failures:
+        raise ToolError(f"preflight found {failures} failed required check(s)")
 
 
 def deploy(args: argparse.Namespace) -> None:
@@ -327,6 +408,13 @@ def build_parser() -> argparse.ArgumentParser:
         description="Configure and operate a loopback-only Tableau MCP container."
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    preflight_parser = subparsers.add_parser("preflight")
+    preflight_parser.add_argument("--server")
+    preflight_parser.add_argument("--image")
+    preflight_parser.add_argument("--image-archive")
+    preflight_parser.add_argument("--env-file", default=str(default_env_file()))
+    preflight_parser.set_defaults(handler=preflight)
 
     configure_parser = subparsers.add_parser("configure")
     configure_parser.add_argument("--server", required=True)
