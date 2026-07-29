@@ -22,6 +22,13 @@ If the contributor has not explicitly authorised an external push in the current
 
 Run `scripts/validate_candidate.py <candidate-path>`. Treat structural failures, prohibited files, suspected secrets, and unreadable non-text files as blockers until resolved or explicitly reviewed.
 
+For an approved binary that must be distributed with a skill, manually inspect
+its provenance, metadata, contents, architecture, licence, and confidentiality.
+Record its exact skill-relative path and SHA-256 digest in
+`REVIEWED_BINARY_SHA256` inside `scripts/validate_candidate.py`. Never approve a
+file by extension or directory alone. A changed digest must block publication
+until the replacement is reviewed explicitly.
+
 Read [validation rubric](references/validation-rubric.md). Assess the candidate against its stated user, PO/PM job, decision, inputs, outputs, limitations, and critical-thinking checks. Draft the skill README summary from this assessment; do not claim value that the skill cannot demonstrate.
 
 ### Check the current remote catalogue
