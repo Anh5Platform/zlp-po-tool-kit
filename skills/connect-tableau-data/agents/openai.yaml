@@ -1,0 +1,4 @@
+interface:
+  display_name: "Connect Tableau Data"
+  short_description: "Connect safely and read Tableau data via MCP"
+  default_prompt: "Use $connect-tableau-data to connect to Tableau MCP and analyse the requested workbook or dashboard using read-only access."

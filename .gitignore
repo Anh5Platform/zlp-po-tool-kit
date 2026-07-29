@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+tableau.env
+tableau-mcp-*.docker.tar
 
 # Python runtime artefacts
 __pycache__/
