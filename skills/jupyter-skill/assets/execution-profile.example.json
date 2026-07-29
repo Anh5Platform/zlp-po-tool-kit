@@ -1,0 +1,12 @@
+{
+  "profile_name": "approved-remote-python",
+  "kernel_kind": "remote_python",
+  "source_kind": "sql_warehouse",
+  "read_only_proof": "The approved runtime identity has read-only source access.",
+  "classification_source": "Approved data catalogue",
+  "max_query_seconds": 300,
+  "max_export_rows": 100000,
+  "max_export_bytes": 26214400,
+  "cleanup_policy": "retain_shared",
+  "artifact_delivery": "Approved local output directory"
+}

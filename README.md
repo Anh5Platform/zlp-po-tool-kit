@@ -53,6 +53,31 @@ The toolkit favours a small validated catalogue over a broad catalogue of untest
 
 ### Available
 
+#### jupyter-skill
+
+Turns a product data question into a bounded, read-only Jupyter analysis with
+an explicit query plan, deterministic validation, and a provenance manifest.
+It supports local Python, remote Jupyter, and distributed-data execution
+profiles without embedding private infrastructure or credentials.
+
+The skill treats every unclassified field as PII, blocks individual-scoped
+analysis, and does not allow PII in selection, filters, joins, grouping,
+sampling, logs, or output. It creates a CSV only when the complete result is
+within the approved row and byte limits; otherwise it explains why a file
+cannot be created and asks for a narrower query plan.
+
+`data-processing-helper` can delegate query execution to this skill when the
+analysis is population-level and every accessed field has approved non-PII
+evidence. Person-level or PII requests remain blocked even when another
+workflow or runtime would otherwise permit them.
+
+Example:
+
+> Use $jupyter-skill to prepare a read-only weekly product-events analysis.
+> Validate every field as non-PII, show me the query plan before execution, and
+> create a CSV only if the complete validated result is within the approved
+> export limits.
+
 #### contribute-po-toolkit-skill
 
 Validates and prepares a local Agent Skill for safe contribution to this repository. It checks the current catalogue for overlap, assesses product value and critical-thinking quality, screens for confidential material, normalises the skill into the repository structure, and prepares a focused branch push.
