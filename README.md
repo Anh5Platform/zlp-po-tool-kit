@@ -65,6 +65,12 @@ Audits and standardises protected-branch contribution controls. It distinguishes
 
 Retrieves scoped, read-only Jira and Confluence evidence through a portable Python CLI or an approved connector. It provides stable JSON for cross-agent workflows, a human-readable Markdown option, explicit pagination and provenance, and safe local credential handling across Windows, macOS, and Linux.
 
+#### connect-tableau-data
+
+Sets up a loopback-only Tableau MCP connection and guides evidence-based, read-only analysis of permitted workbooks, dashboards, views, and data sources. It keeps PAT credentials outside Git, enforces deployment-specific image compatibility, and preserves filters, freshness, and provenance in findings.
+
+After cloning, ask the AI client to follow [Tableau MCP portable setup](TABLEAU_MCP_SETUP.md), or install it globally for Codex with `python3 skills/connect-tableau-data/scripts/install_skill.py`. Docker, approved network access, a personal Tableau PAT, and the compatible MCP image remain per-user prerequisites.
+
 #### memo
 
 Prepares initiatives and proposals for leadership discussion as an evidence-based alternative to slides. It pressure-tests assumptions, compares credible alternatives, and recommends whether to proceed, run validation, or defer.
