@@ -71,6 +71,10 @@ Sets up a loopback-only Tableau MCP connection and guides evidence-based, read-o
 
 After cloning, ask the AI client to follow [Tableau MCP portable setup](TABLEAU_MCP_SETUP.md), or install it globally for Codex with `python3 skills/connect-tableau-data/scripts/install_skill.py`. The private repository includes the approved Atlas-compatible ARM64 image archive and checksum. Docker, approved network access, and a personal Tableau PAT remain per-user prerequisites; non-ARM64 devices need a matching approved image.
 
+#### data-processing-helper
+
+Turns a Product Owner's short, under-specified analysis question into a rigorous, MECE-structured, fully-verified interactive HTML analysis. It classifies the problem, batch-clarifies every definition with the PO before running, decomposes the question into a MECE tree, maps each leaf to data sources, and enforces a verification checklist so every number traces back to a query. It is a reasoning workflow only—the actual data connection and query execution are delegated to a separate connector skill. It ships generic catalogue and behaviour-map templates that each team replaces with its own private paths and event IDs.
+
 #### memo
 
 Prepares initiatives and proposals for leadership discussion as an evidence-based alternative to slides. It pressure-tests assumptions, compares credible alternatives, and recommends whether to proceed, run validation, or defer.
