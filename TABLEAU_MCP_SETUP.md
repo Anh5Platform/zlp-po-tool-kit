@@ -34,11 +34,13 @@ Confirm these before setup:
 - Docker Desktop or Docker Engine approved for the device;
 - network or VPN access to the Tableau Server;
 - a Tableau account and personal access token (PAT) with minimum read access;
-- an organisation-approved Tableau MCP image or archive; and
+- an organisation-approved Tableau MCP image or archive; this private
+  repository bundles the Atlas-compatible `linux/arm64` archive; and
 - an AI client that supports MCP over Streamable HTTP.
 
-The repository does not and must not distribute Docker itself, the internal MCP
-image, credentials, or retrieved Tableau data.
+The repository does not distribute Docker, credentials, or retrieved Tableau
+data. It includes one approved Atlas-compatible `linux/arm64` MCP image archive
+for organisation-internal use. Do not copy that archive to a public repository.
 
 ## Step 1: choose the Python command
 
@@ -76,6 +78,22 @@ If the user already knows the approved image and archive, include them:
 
 Resolve failed checks before continuing. Installing or starting Docker may
 require the user or a device administrator; do not bypass device policy.
+
+For the bundled Atlas image on an ARM64 device, use:
+
+```text
+APPROVED_IMAGE=tableau-mcp:1.12.4-atlas-custom
+IMAGE_ARCHIVE=skills/connect-tableau-data/assets/tableau-mcp-1.12.4-atlas-custom.docker.tar
+```
+
+Verify the archive before loading it:
+
+```bash
+shasum -a 256 -c skills/connect-tableau-data/assets/tableau-mcp-1.12.4-atlas-custom.docker.tar.sha256
+```
+
+On Windows, compare `Get-FileHash -Algorithm SHA256` with the value in the
+`.sha256` file. Stop if the checksum differs.
 
 If Docker is not installed, stop automation and direct the user to the
 organisation-approved installation route and the matching official guide:
@@ -143,15 +161,34 @@ For the documented Atlas compatibility profile, use:
 ```text
 TABLEAU_SERVER=https://atlas.vng.com.vn
 SITE_NAME=ZLPDataServices
-APPROVED_IMAGE=tableau-mcp:1.12.4-atlas
+APPROVED_IMAGE=tableau-mcp:1.12.4-atlas-custom
 ```
 
-Obtain the matching image archive through the approved internal maintainer. Do
-not substitute an upstream or `latest` image.
+The bundled archive supports ARM64. On Intel/AMD64 or another architecture,
+obtain a matching approved archive from the internal maintainer. Do not
+substitute an upstream or `latest` image.
 
 ## Step 5: deploy the user's container
 
-When loading an archive:
+First compare the Docker host architecture with the archive:
+
+```bash
+docker info --format '{{.Architecture}}'
+```
+
+The bundled archive supports `arm64` only. Do not load it on `amd64`. Obtain a
+matching approved image from the internal maintainer instead.
+
+To load the bundled archive from the repository root:
+
+```text
+[PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "deploy",
+ "--image", "tableau-mcp:1.12.4-atlas-custom",
+ "--image-archive",
+ "skills/connect-tableau-data/assets/tableau-mcp-1.12.4-atlas-custom.docker.tar"]
+```
+
+When loading another approved archive:
 
 ```text
 [PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "deploy",

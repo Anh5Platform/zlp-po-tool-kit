@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -24,6 +25,26 @@ PATTERNS = {
         r"(?i)\b(?:local" r"host(?::\d+|/)|(?:inter" r"nal|stag" r"ing|cor" r"p)\.(?:local|com|net|org|io)\b)"
     ),
 }
+REVIEWED_BINARY_SHA256 = {
+    "connect-tableau-data/assets/tableau-mcp-1.12.4-atlas-custom.docker.tar":
+        "fdcebcff4bd7b67c85e4c9a73c2530e9edad00aa6c9a39e7f21fff4d4b2a95d9",
+}
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def reviewed_binary_status(root: Path, path: Path) -> bool | None:
+    relative = Path(root.name) / path.relative_to(root)
+    expected = REVIEWED_BINARY_SHA256.get(relative.as_posix())
+    if expected is None:
+        return None
+    return sha256_file(path) == expected
 
 
 def read_text(path: Path) -> str | None:
@@ -86,6 +107,14 @@ def main() -> int:
         relative = path.relative_to(root)
         if path.name in SUSPICIOUS_FILENAMES or path.suffix.lower() in {".pem", ".key", ".p12", ".pfx"}:
             print(f"ERROR: prohibited confidential file name or extension: {relative}")
+            errors += 1
+            continue
+        reviewed_binary = reviewed_binary_status(root, path)
+        if reviewed_binary is True:
+            print(f"OK: reviewed binary SHA-256 matches: {relative}")
+            continue
+        if reviewed_binary is False:
+            print(f"ERROR: reviewed binary SHA-256 mismatch: {relative}")
             errors += 1
             continue
         text = read_text(path)

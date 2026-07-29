@@ -72,6 +72,18 @@ python3 scripts/tableau_mcp.py deploy \
 without echo. `deploy` binds the same configured port on
 `127.0.0.1` only.
 
+For Atlas on an ARM64 device, the private repository includes:
+
+```text
+IMAGE=tableau-mcp:1.12.4-atlas-custom
+ARCHIVE=assets/tableau-mcp-1.12.4-atlas-custom.docker.tar
+CHECKSUM=assets/tableau-mcp-1.12.4-atlas-custom.docker.tar.sha256
+```
+
+Verify the checksum and confirm `docker info --format '{{.Architecture}}'`
+returns `arm64` before deployment. Other architectures require a matching
+approved archive from the internal maintainer.
+
 ## Client configuration
 
 Run:
@@ -122,8 +134,9 @@ Every user still needs:
 - approved network/VPN access;
 - a Tableau account and personal PAT;
 - Docker;
-- the compatible MCP image supplied out of band; and
+- the bundled ARM64 MCP image or a compatible image supplied out of band; and
 - local MCP client registration.
 
-These prerequisites must remain per-user so the repository never distributes
-credentials, private data, or a proprietary/internal image.
+These prerequisites must remain per-user. The repository must never distribute
+credentials or retrieved private data, and the bundled internal image must stay
+inside the approved private repository.

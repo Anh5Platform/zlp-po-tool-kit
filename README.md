@@ -69,7 +69,7 @@ Retrieves scoped, read-only Jira and Confluence evidence through a portable Pyth
 
 Sets up a loopback-only Tableau MCP connection and guides evidence-based, read-only analysis of permitted workbooks, dashboards, views, and data sources. It keeps PAT credentials outside Git, enforces deployment-specific image compatibility, and preserves filters, freshness, and provenance in findings.
 
-After cloning, ask the AI client to follow [Tableau MCP portable setup](TABLEAU_MCP_SETUP.md), or install it globally for Codex with `python3 skills/connect-tableau-data/scripts/install_skill.py`. Docker, approved network access, a personal Tableau PAT, and the compatible MCP image remain per-user prerequisites.
+After cloning, ask the AI client to follow [Tableau MCP portable setup](TABLEAU_MCP_SETUP.md), or install it globally for Codex with `python3 skills/connect-tableau-data/scripts/install_skill.py`. The private repository includes the approved Atlas-compatible ARM64 image archive and checksum. Docker, approved network access, and a personal Tableau PAT remain per-user prerequisites; non-ARM64 devices need a matching approved image.
 
 #### memo
 
