@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zalopay.vn/uiux/option-spec-v2.schema.json",
+  "title": "ZaloPay PO UIUX option specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "project", "kitVersion", "screenGroups"],
+  "properties": {
+    "version": { "const": 2 },
+    "project": { "type": "string", "minLength": 1 },
+    "kitVersion": { "type": "string", "minLength": 1 },
+    "screenGroups": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/screenGroup" }
+    },
+    "entryScreenId": { "type": "string", "minLength": 1 },
+    "prototype": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/prototypeEdge" }
+    }
+  },
+  "$defs": {
+    "screenGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["screenId", "screenName", "options"],
+      "properties": {
+        "screenId": { "type": "string", "minLength": 1 },
+        "screenName": { "type": "string", "minLength": 1 },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/option" }
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["optionId", "direction", "width", "height", "children"],
+      "properties": {
+        "optionId": { "type": "string", "minLength": 1 },
+        "direction": { "type": "string", "minLength": 1 },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "backgroundStyle": { "type": "string", "minLength": 1 },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/node" }
+        }
+      }
+    },
+    "node": {
+      "oneOf": [
+        { "$ref": "#/$defs/container" },
+        { "$ref": "#/$defs/instance" },
+        { "$ref": "#/$defs/text" },
+        { "$ref": "#/$defs/spacer" }
+      ]
+    },
+    "layoutProps": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "horizontalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+        "verticalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+        "alignSelf": { "enum": ["INHERIT", "STRETCH"] }
+      }
+    },
+    "container": {
+      "allOf": [
+        { "$ref": "#/$defs/layoutProps" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "children"],
+          "properties": {
+            "type": { "const": "container" },
+            "name": { "type": "string" },
+            "layoutMode": { "enum": ["VERTICAL", "HORIZONTAL", "NONE"] },
+            "gap": { "type": "number", "minimum": 0 },
+            "padding": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": { "type": "number", "minimum": 0 }
+            },
+            "primaryAxisAlign": {
+              "enum": ["MIN", "MAX", "CENTER", "SPACE_BETWEEN"]
+            },
+            "counterAxisAlign": { "enum": ["MIN", "MAX", "CENTER", "BASELINE"] },
+            "clipContent": { "type": "boolean" },
+            "width": { "type": "number", "exclusiveMinimum": 0 },
+            "height": { "type": "number", "exclusiveMinimum": 0 },
+            "horizontalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+            "verticalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+            "alignSelf": { "enum": ["INHERIT", "STRETCH"] },
+            "children": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/node" }
+            }
+          }
+        }
+      ]
+    },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "component"],
+      "properties": {
+        "type": { "const": "instance" },
+        "name": { "type": "string" },
+        "component": { "type": "string", "minLength": 1 },
+        "properties": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "boolean"] }
+        },
+        "textOverrides": {
+          "type": "object",
+          "description": "Exact text layer path or unique layer name to characters. Keeps the instance attached.",
+          "additionalProperties": { "type": "string" }
+        },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "horizontalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+        "verticalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+        "alignSelf": { "enum": ["INHERIT", "STRETCH"] }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "textStyle", "characters"],
+      "properties": {
+        "type": { "const": "text" },
+        "name": { "type": "string" },
+        "textStyle": { "type": "string", "minLength": 1 },
+        "characters": { "type": "string" },
+        "fillStyle": { "type": "string", "minLength": 1 },
+        "textAlign": { "enum": ["LEFT", "CENTER", "RIGHT", "JUSTIFIED"] },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "horizontalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+        "verticalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+        "alignSelf": { "enum": ["INHERIT", "STRETCH"] }
+      }
+    },
+    "spacer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "height"],
+      "properties": {
+        "type": { "const": "spacer" },
+        "name": { "type": "string" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "horizontalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+        "verticalSizing": { "enum": ["FIXED", "HUG", "FILL"] },
+        "alignSelf": { "enum": ["INHERIT", "STRETCH"] }
+      }
+    },
+    "prototypeEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fromScreenId", "triggerNodeName", "trigger", "action"],
+      "properties": {
+        "fromScreenId": { "type": "string", "minLength": 1 },
+        "triggerNodeName": { "type": "string", "minLength": 1 },
+        "trigger": { "enum": ["ON_CLICK", "AFTER_TIMEOUT"] },
+        "timeout": { "type": "number", "minimum": 0 },
+        "action": {
+          "enum": ["NAVIGATE", "OVERLAY", "BACK", "CLOSE", "URL"]
+        },
+        "toScreenId": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "minLength": 1 },
+        "transition": { "enum": ["NONE", "DISSOLVE", "SMART_ANIMATE"] },
+        "duration": { "type": "number", "minimum": 0, "maximum": 5 }
+      }
+    }
+  }
+}

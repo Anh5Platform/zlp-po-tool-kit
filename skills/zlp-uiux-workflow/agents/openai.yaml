@@ -1,0 +1,6 @@
+interface:
+  display_name: "ZaloPay UIUX Workflow"
+  short_description: "Run the PO-to-prototype workflow step by step"
+  default_prompt: "Use $zlp-uiux-workflow to onboard me and start a prototype project."
+policy:
+  allow_implicit_invocation: true
