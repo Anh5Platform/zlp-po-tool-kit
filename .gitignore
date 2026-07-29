@@ -4,6 +4,7 @@
 !.env.example
 tableau.env
 tableau-mcp-*.docker.tar
+!skills/connect-tableau-data/assets/tableau-mcp-1.12.4-atlas-custom.docker.tar
 
 # Python runtime artefacts
 __pycache__/

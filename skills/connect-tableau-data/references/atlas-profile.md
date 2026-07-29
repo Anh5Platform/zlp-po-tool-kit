@@ -10,19 +10,24 @@ The documented deployment runs Tableau Server 2023.1.5 with REST API 3.19.
 Use the internally supplied compatibility image:
 
 ```text
-tableau-mcp:1.12.4-atlas
+tableau-mcp:1.12.4-atlas-custom
 ```
 
-The supplied archive is expected to be named:
+The private repository bundles this archive:
 
 ```text
-tableau-mcp-1.12.4-atlas.docker.tar
+assets/tableau-mcp-1.12.4-atlas-custom.docker.tar
 ```
 
 Do not use an upstream `latest` package or image for this profile. The guideline
 states that newer releases call REST APIs that are incompatible with this Atlas
-version. The image archive itself is not part of this repository; obtain it
-through the organisation-approved maintainer.
+version.
+
+The bundled archive is a `linux/arm64` image for Apple Silicon and other ARM64
+Docker hosts. Verify it against the adjacent `.sha256` file before loading it.
+For Intel/AMD64 or another architecture, obtain a matching approved build from
+the organisation-approved maintainer. Do not emulate or silently substitute an
+incompatible image in a shared or production setup.
 
 ## Connection values
 
@@ -58,12 +63,12 @@ python3 scripts/tableau_mcp.py configure \
   --local-single-user
 
 python3 scripts/tableau_mcp.py deploy \
-  --image tableau-mcp:1.12.4-atlas \
-  --image-archive /absolute/path/to/tableau-mcp-1.12.4-atlas.docker.tar
+  --image tableau-mcp:1.12.4-atlas-custom \
+  --image-archive assets/tableau-mcp-1.12.4-atlas-custom.docker.tar
 
 python3 scripts/tableau_mcp.py doctor
 python3 scripts/tableau_mcp.py client-config
 ```
 
-Do not commit the generated environment file, PAT, retrieved data, or the
-internal image archive.
+Do not commit the generated environment file, PAT, or retrieved data. Keep the
+bundled internal image archive only in this approved private repository.
