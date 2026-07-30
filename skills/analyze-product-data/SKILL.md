@@ -173,4 +173,7 @@ current stage passes.
 
 Run [evaluation](references/evaluation.md) before publishing a revision. Treat deterministic,
 contract, regression, confidentiality, and forward tests as required. Label the skill
-`offline-validated` until one approved read-only live aggregate completes end to end.
+`offline-validated` until one approved read-only live aggregate completes end to end. Treat the
+current revision as `live-smoke-validated` for the approved, single-partition, aggregate-only chat
+path. Continue to label encrypted-source, join, and file-delivery paths unverified until each has
+its own approved live test.
