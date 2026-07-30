@@ -56,14 +56,39 @@ ACLs.
 
 ## Configure and deploy
 
+The simplest Atlas setup prompts locally for both PAT name and PAT secret:
+
+```text
+python3 scripts/tableau_mcp.py configure \
+  --atlas \
+  --profile user-a \
+  --local-single-user
+```
+
+Use a non-identifying profile label. The secret prompt is hidden. A non-default
+profile stores its credential under
+`tableau-mcp/profiles/<profile>/tableau.env`, uses a profile-specific container
+name and deterministic loopback port, and generates a matching MCP client name.
+This lets the same trusted OS user isolate test identities without sharing a
+PAT. It is not a security boundary: do not use PAT mode as a multi-user service
+on a shared device. Each person should run it on their own device; remote,
+shared, or production use requires OAuth or another approved control. On
+separate devices, each person may use the backwards-compatible `default`
+profile. If two profile ports collide, rerun `configure` with an explicit
+unused `--port`.
+
+For a generic Tableau environment:
+
 ```text
 python3 scripts/tableau_mcp.py configure \
   --server https://tableau.example.com \
   --site SITE_CONTENT_URL \
   --pat-name YOUR_PAT_NAME \
+  --profile user-a \
   --local-single-user
 
 python3 scripts/tableau_mcp.py deploy \
+  --profile user-a \
   --image ORGANISATION_APPROVED_IMAGE \
   --image-archive /optional/absolute/path/to/image.tar
 ```
@@ -89,7 +114,7 @@ approved archive from the internal maintainer.
 Run:
 
 ```text
-python3 scripts/tableau_mcp.py client-config
+python3 scripts/tableau_mcp.py client-config --profile user-a
 ```
 
 The output has this logical shape:
@@ -97,7 +122,7 @@ The output has this logical shape:
 ```json
 {
   "mcpServers": {
-    "tableau": {
+    "tableau-user-a": {
       "type": "http",
       "url": "http://127.0.0.1:3927/tableau-mcp"
     }
@@ -112,19 +137,66 @@ process and port are reachable because the MCP client initialises via POST.
 ## Operations
 
 ```text
-python3 scripts/tableau_mcp.py status
-python3 scripts/tableau_mcp.py logs --tail 100
-python3 scripts/tableau_mcp.py stop
-python3 scripts/tableau_mcp.py start
-python3 scripts/tableau_mcp.py restart
+python3 scripts/tableau_mcp.py status --profile user-a
+python3 scripts/tableau_mcp.py logs --profile user-a --tail 100
+python3 scripts/tableau_mcp.py stop --profile user-a
+python3 scripts/tableau_mcp.py start --profile user-a
+python3 scripts/tableau_mcp.py restart --profile user-a
 ```
 
 After changing the PAT or environment configuration, deliberately replace the
 single named container:
 
 ```text
-python3 scripts/tableau_mcp.py recreate --image ORGANISATION_APPROVED_IMAGE
+python3 scripts/tableau_mcp.py recreate \
+  --profile user-a \
+  --image ORGANISATION_APPROVED_IMAGE
 ```
+
+## Retrieve view CSV
+
+The MCP image exposes:
+
+- `get-view-data` for CSV rendered from a permitted published view, with
+  optional exact-match `filters` and `maxAgeMinutes`;
+- `export-view-crosstab` for a bounded base64 XLSX, selected by published
+  `viewId` or by exact `workbookId` plus `worksheetName`; and
+- `query-datasource` for selected datasource fields where VizQL Data Service
+  access is enabled.
+
+Example MCP arguments:
+
+```json
+{
+  "viewId": "VIEW_LUID",
+  "filters": {
+    "Partner": "Tenpay",
+    "Business Date": ["2026-06-15", "2026-06-16"]
+  },
+  "maxAgeMinutes": 1
+}
+```
+
+If more than one filter contains arrays, each array must have the same length:
+Tableau links values positionally. A dashboard LUID exports only its first
+worksheet. To select another worksheet, it must be published/exposed as a view;
+hidden embedded worksheets cannot be selected through the official REST API.
+
+To save a permitted view CSV locally with a hard size limit:
+
+```text
+python3 scripts/tableau_mcp.py export-view-data \
+  --profile user-a \
+  --view-id VIEW_LUID \
+  --output /approved/private/location/view.csv \
+  --max-bytes 10485760
+```
+
+The output must be outside every Git repository and is written owner-only where
+supported. This is the view's rendered CSV, including Tableau permissions and
+view logic; it is not necessarily unfiltered row-level source data. For
+row-level needs, use `query-datasource` with explicit fields, filters, grain,
+and result limits, and only when the datasource owner has enabled API access.
 
 ## Limits
 

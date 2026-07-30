@@ -27,7 +27,7 @@ PATTERNS = {
 }
 REVIEWED_BINARY_SHA256 = {
     "connect-tableau-data/assets/tableau-mcp-1.12.4-atlas-custom.docker.tar":
-        "fdcebcff4bd7b67c85e4c9a73c2530e9edad00aa6c9a39e7f21fff4d4b2a95d9",
+        "fa6cf94b815b16f9953eed80971cce0fe4e1ab721fac883fe8c279aebb853581",
 }
 
 
