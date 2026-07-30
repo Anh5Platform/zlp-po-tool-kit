@@ -1,64 +1,67 @@
 ---
 name: datahub-explorer
-description: Orchestrate governed DataHub source discovery and approval-gated, aggregate-only validation by combining build-datahub-catalog with jupyter-skill. Use when a PO, PM, or data analyst needs to explore candidate datasets, resolve schema or join uncertainty, validate a bounded non-PII question, and return an evidence-backed readiness decision without exposing row data or bypassing catalog governance.
+description: Orchestrate governed DataHub discovery, schema and path exploration, approval-bound query previews, and bounded non-PII analysis through jupyter-skill. Use when a PO, PM, or analyst needs to find candidate datasets, inspect schemas or joins, confirm an aggregate query before execution, run it through an approved Jupyter adapter, and return validated results in chat or CSV.
 license: MIT
 ---
 
 # DataHub Explorer
 
-Turn a product data question into a governed source decision and, only when necessary and approved,
-a bounded validation result. Use `build-datahub-catalog` for metadata, authority, evidence, and
-readiness. Use `jupyter-skill` only as the read-only executor for an approved handoff.
+Turn a product data request into this controlled sequence:
 
-This orchestration skill contains no organisational catalog, private path, execution profile, or
-credential. Do not substitute a bundled or historical catalog for the approved private catalog
-root.
+`explore metadata if needed → preview the exact query → obtain human confirmation → execute → validate → return chat result or CSV`.
 
-## Required skills and inputs
+Use `build-datahub-catalog` for source identity, schema, path, partition, authority, and evidence.
+Use `jupyter-skill` as the safety gate. Use a compatible execution adapter, such as
+`jupyterhub-hdfs-pme`, only after the handoff and Jupyter plan both pass validation.
+
+This skill contains no organisational catalog, private path, execution profile, or credential.
+Never substitute bundled examples or historical metadata for the approved private catalog.
+
+## Required inputs and skills
 
 Require:
 
-- `build-datahub-catalog`;
-- `jupyter-skill`;
+- the product decision, business question, metric meaning, grain, time range, timezone, expected
+  output, and privacy constraints;
+- `build-datahub-catalog` and `jupyter-skill`;
 - an approved private catalog root and standards profile;
-- a compatible, approved Jupyter execution profile when validation may run; and
-- the product decision, business question, metric or event meaning, grain, time range, timezone,
-  known sources, and privacy constraints.
+- a compatible execution profile; and
+- an execution adapter for the selected source.
 
-If a required skill is unavailable, return `BLOCKED_CAPABILITY`. If the private catalog root or
-standards profile is missing, produce only a draft discovery plan and return `NOT_READY`.
+For HDFS/PME execution, require `jupyterhub-hdfs-pme`. Let that adapter guide credential onboarding
+through approved local or connected surfaces. Never request a token, cookie, password, private URL,
+or credential value in chat.
 
-Never request credentials, cookies, tokens, private URLs, or catalog content in public chat. Let
-the user authenticate through an approved local or connected surface.
+If catalog setup is missing, return a draft discovery plan and `NOT_READY`. If execution setup is
+missing after sourcing is complete, return `BLOCKED_CAPABILITY` with the exact readiness action.
 
-Read [handoff contract](references/handoff-contract.md) before creating an executor handoff. Run
-the [evaluation cases](references/evaluation.md) before treating a revision as validated.
+Read [handoff contract](references/handoff-contract.md) before producing a preview or executor
+handoff. Run [evaluation](references/evaluation.md) before treating a revision as validated.
 
-## Ownership boundaries
+## Ownership
 
 | Component | Owns | Must not do |
 | --- | --- | --- |
-| `datahub-explorer` | Conversation state, gates, handoff integrity, final readiness | Define business truth, query directly, or accept catalog records |
-| `build-datahub-catalog` | Dataset identity, snapshots, authority, evidence, joins, sourcing plan | Calculate metrics or return row data |
-| `jupyter-skill` | Query-plan validation, bounded read-only execution, result validation, delivery decision | Infer classification, weaken profile limits, or update the catalog |
-| User or reviewer | Business definitions, approvals, conflict resolution, catalog acceptance | Share secrets in chat |
+| `datahub-explorer` | Conversation state, preview, approval binding, handoff, final status | Define business truth or query directly |
+| `build-datahub-catalog` | Dataset identity, paths, snapshots, schema, authority, joins | Calculate metrics or return row data |
+| `jupyter-skill` | Privacy gate, query-plan validation, result validation, delivery decision | Infer classification or weaken limits |
+| Execution adapter | Convert the approved plan into source-specific read-only execution | Add fields, filters, joins, or operations |
+| Human reviewer | Confirm meaning, source choice, query preview, and warnings | Override PII or hard safety blocks |
 
-When policies differ, apply the stricter policy. In particular, a catalog field allowed for
-internal handling is still blocked from Jupyter unless it has approved `non_pii` evidence and does
-not match a suspicious PII-like field pattern.
+Apply the stricter policy when components differ.
 
 ## Workflow
 
-### 1. Frame the decision once
+### 1. Frame the request once
 
-Capture the decision, business question, audience, metric or event meaning, grain, time range,
-timezone, known sources, expected output, and privacy constraints. Separate facts, assumptions,
+Capture the decision, business question, audience, metric definition, grain, time range, timezone,
+known sources, desired delivery mode, and privacy constraints. Separate facts, assumptions,
 hypotheses, and unknowns.
 
-Ask only questions that can change source selection, safety, or execution. Do not ask the same
-question again when handing off between skills.
+Ask only questions that can change source selection, query meaning, safety, or output. Preserve the
+same answers through every handoff.
 
-### 2. Invoke governed catalog discovery
+### 2. Explore metadata only when needed
 
 Use `build-datahub-catalog` to:
 
@@ -66,54 +69,64 @@ Use `build-datahub-catalog` to:
 2. search accepted catalog records first;
 3. rank candidates and disclose ties or rejected candidates;
 4. discover missing metadata only through an approved authenticated surface;
-5. pin Dataset, technical snapshot, schema snapshot, fields, relationships, and evidence; and
+5. pin Dataset, technical snapshot, schema snapshot, fields, relationships, paths, partitions, and
+   evidence; and
 6. validate the sourcing plan.
 
-Stop when the plan is `NOT_READY`. Do not use Jupyter to compensate for unresolved identity,
-business meaning, schema authority, or metric definition.
+Do not query row data to resolve canonical identity, path, schema, business meaning, or metric
+logic. Stop at `NOT_READY` when decision-changing ambiguity remains.
 
-### 3. Resolve ambiguity with the user
+### 3. Present the sourcing decision
 
-Present tied candidates, authority conflicts, stale evidence, missing classifications, and the
-evidence needed to resolve each issue. The user or an authorised reviewer must resolve
-decision-changing ambiguity.
+Show:
 
-Do not silently pick a source. Query output cannot establish canonical identity, schema, business
-meaning, or metric logic.
+- selected and rejected candidate sources;
+- path and partition style;
+- schema fields required by the request;
+- join and cast rules;
+- freshness, authority, classification, and evidence gaps; and
+- claims the query cannot establish.
 
-### 4. Decide whether validation is necessary
+Require the user or an authorised reviewer to resolve tied sources, stale evidence, missing
+classification, or conflicting business definitions.
 
-Skip Jupyter when accepted, fresh evidence already answers the sourcing question.
+### 4. Build a bounded query preview
 
-Use Jupyter only for checks allowed by the catalog plan and standards profile:
+Choose one request type:
 
-- value domain;
-- join coverage;
-- join cardinality;
-- null behaviour; and
-- duplicate behaviour.
+- `bounded_validation`: value-domain, join-coverage, join-cardinality, null, or duplicate checks.
+- `bounded_analysis`: population-level count, sum, average, minimum, maximum, or grouped aggregate.
 
-Reject metric calculation, row sampling, individual-scoped investigation, schema discovery by row
-inspection, and unrestricted exploratory querying from this workflow.
+Keep both modes aggregate-only. Reject row samples, unrestricted exploration, individual-scoped
+investigation, and any PII, suspicious, or unclassified field.
 
-### 5. Obtain execution approval
+Create a preview specification containing the pinned sources and schemas, exact partitions,
+selected fields, filters, joins, groupings, aggregations, output fields, delivery mode, execution
+profile, and hard limits. Run:
 
-Before creating an executable handoff, show:
+```bash
+python3 scripts/build_query_preview.py preview-spec.json --output query-preview.json
+```
 
-- the exact checks;
-- pinned sources, schema snapshots, fields, and relationships;
-- partitions or time window;
-- expected aggregate grain;
-- privacy controls;
-- execution profile and hard limits; and
-- blocked claims that the validation cannot resolve.
+The script produces a canonical `query_spec_hash`. Present the preview and hash to the user. This
+is a plan preview, not a row sample and not an executed query.
 
-Require explicit human approval with approver identity and timestamp. Approval cannot override a
-PII block, unsupported check, stale or missing pin, profile limit, or `NOT_READY` plan.
+### 5. Obtain explicit confirmation
 
-### 6. Build and validate the handoff
+Ask the user to confirm the exact preview. Record:
 
-Create the JSON envelope defined in [handoff contract](references/handoff-contract.md), then run:
+- `approved: true`;
+- human identity;
+- timezone-aware timestamp; and
+- the exact `approved_query_spec_hash`.
+
+Any change to a source, partition, field, filter, join, grouping, aggregation, limit, or delivery
+mode creates a new hash and requires new confirmation. Approval cannot override PII, readiness,
+profile, freshness, or size blocks.
+
+### 6. Validate the executor handoff
+
+Build the envelope in [handoff contract](references/handoff-contract.md), then run:
 
 ```bash
 python3 scripts/validate_handoff.py handoff.json
@@ -122,66 +135,59 @@ python3 ../jupyter-skill/scripts/validate_query_plan.py query-plan.json \
   --profile execution-profile.json
 ```
 
-The handoff validator checks approval, readiness, allowed checks, aggregate-only mode, source and
-schema pins, request hash, executor identity, field mapping, and the stricter Jupyter privacy
-contract. All three validators must pass before executable code is generated.
+All validators must return `PASS`. The handoff validator recomputes the preview hash and checks the
+approval, request, query plan, source/schema pins, field bindings, operations, delivery mode, and
+executor identity.
 
-If the skills are installed in different locations, resolve each skill directory through the
-agent's skill registry and run the same scripts there. Do not assume the repository-relative path
-exists.
+If skills are installed elsewhere, resolve them through the skill registry; do not assume relative
+paths.
 
-### 7. Invoke Jupyter as the executor
+### 7. Execute only the approved query
 
-Pass only the validated query plan and execution profile to `jupyter-skill`. It must:
+Pass the validated handoff, query-plan validation report, and execution profile to the selected
+adapter. The adapter must:
 
-1. preflight the read-only environment;
-2. inspect partitions and schema without showing row values;
-3. keep filtering, joins, and aggregation on the remote engine;
-4. execute only the approved checks;
-5. validate the result summary; and
-6. apply its CSV limits without splitting, sampling, truncating, or changing format.
+1. check connector and credential readiness without revealing secret values;
+2. reuse a healthy kernel and inspect state after a timeout;
+3. execute only fields and operations in the approved plan;
+4. prune partitions before reading;
+5. keep filters, joins, and aggregations on the remote engine;
+6. compute exact result and source-match counts;
+7. mark truncation explicitly; and
+8. emit the result-summary shape required by `jupyter-skill`.
 
-The primary Explorer output is the validation report and provenance. An aggregate CSV may be
-delivered only when `jupyter-skill` independently allows it; it is not required for catalog
-promotion.
+Never replace a failed query with an estimate. Never silently limit, sample, or partially export.
 
-### 8. Reconcile the result without auto-promoting
+### 8. Validate and deliver
 
-Match the returned query fingerprint and handoff hash to the approved request. Record:
+Run the Jupyter result validator before displaying or exporting results.
 
-- execution and validation status;
-- source, partitions, grain, and timezone;
-- aggregate findings and limitations;
-- unresolved conflicts and blocked claims; and
-- whether the result supports a new draft evidence proposal.
+- `chat`: return only a small validated aggregate table or scalar plus source, time range, grain,
+  timezone, query hash, and limitations.
+- `csv`: create a complete CSV only when the validator allows it. Do not split, truncate, sample,
+  compress, or change format to evade limits.
 
-Validation output may support value-domain or join-behaviour evidence only. It cannot define a
-schema, metric, owner, business meaning, or canonical source.
+Warnings require explicit approval. `ERROR`, `BLOCKED`, and `BLOCKED_PII` cannot be overridden.
+Keep raw values out of the handoff, result summary, validation report, and delivery manifest.
 
-With permission, ask `build-datahub-catalog` to create an isolated draft proposal. Require catalog
-validation and human review. Never auto-accept, auto-push, or edit accepted records.
+### 9. Return one state
 
-### 9. Return the final state
-
-Return one state:
-
-- `READY`: governed sources are accepted, fresh, active, and no required validation remains.
-- `READY_WITH_GAPS`: a safe validation subset ran or may run, while named claims remain blocked.
-- `NOT_READY`: catalog, authority, approval, or evidence is insufficient.
-- `BLOCKED_PII`: any requested Jupyter field, filter, join, grouping, or scope violates the
-  approved non-PII contract.
-- `BLOCKED_CAPABILITY`: a required skill, profile, authenticated surface, or safe executor is
-  unavailable.
+- `AWAITING_CONFIRMATION`: sourcing is ready and an exact preview needs approval.
+- `READY`: accepted sources and validated execution fully answered the request.
+- `READY_WITH_GAPS`: a safe subset ran while named claims remain unresolved.
+- `NOT_READY`: catalog, authority, schema, classification, or evidence is insufficient.
+- `BLOCKED_PII`: a field, filter, join, grouping, output, or scope violates the privacy contract.
+- `BLOCKED_CAPABILITY`: a profile, connector, credential readiness step, or executor is unavailable.
+- `QUERY_FAILED`: authorised execution did not complete; report no number.
 
 Include the next human decision. Never report a number unless the authorised query completed and
-its result validation passed.
+result validation passed.
 
 ## Final checks
 
-- The approved private catalog, not a bundled historical catalog, supplied source authority.
-- The same business definition, grain, time range, and timezone persisted across both skills.
-- Every query field and filter value has approved `non_pii` evidence.
-- The handoff pins source and schema snapshots and matches the approved query-spec hash.
-- Jupyter executed only aggregate, profile-bounded checks.
-- No row data, credential, private connector configuration, or PII entered the response.
-- Validation did not silently become business truth or an accepted catalog record.
+- The approved catalog supplied source identity, path, schema, partitions, and authority.
+- The preview hash matches the approval, handoff, query plan, and executed query.
+- Every accessed field and filter value has approved `non_pii` evidence.
+- The adapter executed no field or operation absent from the approved plan.
+- Result completeness, reconciliation, freshness, and export limits passed.
+- No credential, row sample, PII, or private connector configuration entered chat or artifacts.

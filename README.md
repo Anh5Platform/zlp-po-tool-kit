@@ -56,7 +56,8 @@ The toolkit favours a small validated catalogue over a broad catalogue of untest
 #### jupyter-skill
 
 Turns a product data question into a bounded, read-only Jupyter analysis with
-an explicit query plan, deterministic validation, and a provenance manifest.
+an explicit query plan, deterministic validation, small validated aggregate
+chat results, and a provenance manifest for file delivery.
 It supports local Python, remote Jupyter, and distributed-data execution
 profiles without embedding private infrastructure or credentials.
 
@@ -103,10 +104,21 @@ Turns a Product Owner's short, under-specified analysis question into a rigorous
 #### datahub-explorer
 
 Orchestrates `build-datahub-catalog` and `jupyter-skill` as one approval-gated
-workflow. It discovers and validates governed source candidates first, then
-hands only snapshot-pinned, aggregate-only, approved non-PII checks to Jupyter.
-It never substitutes a bundled historical catalog for the approved private
-catalog, and a passing query can create only draft evidence for human review.
+workflow. It discovers governed source candidates and pinned schemas first,
+builds an exact bounded query preview, binds human confirmation to the
+preview hash, then delegates only the approved non-PII query to Jupyter. It
+supports catalog-validation checks and population-level aggregate analysis,
+with validated results returned in chat or as a complete CSV.
+
+#### jupyterhub-hdfs-pme
+
+Provides the source-specific execution adapter for approved HDFS queries. It
+guides users through safe Jupyter and PME credential onboarding, checks
+connector readiness without revealing values, translates only a validated
+DataHub Explorer handoff into bounded PySpark, applies plain or PME read
+mechanics, and returns result metadata to `jupyter-skill` for authoritative
+validation and delivery. Private cluster configuration and credentials stay
+outside the repository.
 
 #### build-datahub-catalog
 

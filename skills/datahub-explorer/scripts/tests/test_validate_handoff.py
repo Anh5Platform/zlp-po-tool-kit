@@ -13,10 +13,10 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 
 import validate_handoff as handoff_tool  # noqa: E402
+import build_query_preview as preview_tool  # noqa: E402
 
 
 def safe_handoff() -> dict:
-    query_hash = "sha256:" + ("a" * 64)
     dataset_ids = [
         "urn:li:dataset:(urn:li:dataPlatform:hdfs,example.left,PROD)",
         "urn:li:dataset:(urn:li:dataPlatform:hdfs,example.right,PROD)",
@@ -24,9 +24,66 @@ def safe_handoff() -> dict:
     technical_ids = ["example.left@technical:v1", "example.right@technical:v1"]
     schema_ids = ["example.left@schema:v1", "example.right@schema:v1"]
     relationships = ["relationship:example-left-right:v1"]
-    checks = ["join_coverage", "join_cardinality"]
+    operations = ["join_coverage", "join_cardinality"]
+    sources = [
+        {
+            "dataset_id": dataset_ids[0],
+            "technical_snapshot_id": technical_ids[0],
+            "schema_snapshot_id": schema_ids[0],
+            "alias": "left_source",
+            "path": "hdfs://cluster/example/left",
+            "partition_style": "ym_ymd",
+            "encryption": "plain",
+            "fields": ["join_key"],
+        },
+        {
+            "dataset_id": dataset_ids[1],
+            "technical_snapshot_id": technical_ids[1],
+            "schema_snapshot_id": schema_ids[1],
+            "alias": "right_source",
+            "path": "hdfs://cluster/example/right",
+            "partition_style": "ym_ymd",
+            "encryption": "plain",
+            "fields": ["join_key"],
+        },
+    ]
+    preview_spec = {
+        "request_type": "bounded_validation",
+        "business_question": "Does the proposed join have sufficient aggregate coverage?",
+        "decision_supported": "Decide whether the relationship can proceed to human review.",
+        "grain": "one aggregate row per partition",
+        "timezone": "UTC",
+        "profile_name": "approved-remote-python",
+        "delivery_mode": "chat",
+        "chat_row_limit": 20,
+        "aggregate_only": True,
+        "row_samples": False,
+        "operations": operations,
+        "partition_scope": [{"date": "2026-01-01"}, {"date": "2026-01-02"}],
+        "sources": sources,
+        "relationship_ids": relationships,
+        "filters": [],
+        "joins": [
+            {
+                "left_alias": "left_source",
+                "left_column": "join_key",
+                "right_alias": "right_source",
+                "right_column": "join_key",
+                "how": "inner",
+            }
+        ],
+        "group_by": [],
+        "aggregations": [{"function": "count", "column": "*", "alias": "matched_count"}],
+        "output_fields": ["matched_count"],
+        "privacy_controls": ["Return aggregate counts and rates only."],
+    }
+    preview = preview_tool.build_preview(preview_spec)
+    query_hash = preview["query_spec_hash"]
+    execution_request = copy.deepcopy(preview_spec)
+    execution_request["query_spec_hash"] = query_hash
+    execution_request["authorised_executor"] = "approved-remote-python"
     return {
-        "handoff_version": 1,
+        "handoff_version": 2,
         "source_skill": "build-datahub-catalog",
         "executor_skill": "jupyter-skill",
         "catalog_plan": {
@@ -45,32 +102,10 @@ def safe_handoff() -> dict:
             "approved": True,
             "approved_by": "human-reviewer",
             "approved_at": "2026-01-03T10:00:00Z",
+            "approved_query_spec_hash": query_hash,
         },
-        "validation_request": {
-            "request_type": "bounded_query",
-            "checks": checks,
-            "partition_scope": [{"date": "2026-01-01"}, {"date": "2026-01-02"}],
-            "sources": [
-                {
-                    "dataset_id": dataset_ids[0],
-                    "technical_snapshot_id": technical_ids[0],
-                    "schema_snapshot_id": schema_ids[0],
-                    "fields": ["join_key"],
-                },
-                {
-                    "dataset_id": dataset_ids[1],
-                    "technical_snapshot_id": technical_ids[1],
-                    "schema_snapshot_id": schema_ids[1],
-                    "fields": ["join_key"],
-                },
-            ],
-            "relationship_ids": relationships,
-            "aggregate_only": True,
-            "row_samples": False,
-            "query_spec_hash": query_hash,
-            "privacy_controls": ["Return aggregate counts and rates only."],
-            "authorised_executor": "approved-remote-python",
-        },
+        "query_preview": preview,
+        "execution_request": execution_request,
         "query_plan": {
             "business_question": "Does the proposed join have sufficient aggregate coverage?",
             "decision_supported": "Decide whether the relationship can proceed to human review.",
@@ -111,7 +146,8 @@ def safe_handoff() -> dict:
             "output_format": "csv",
             "catalog_handoff": {
                 "query_spec_hash": query_hash,
-                "checks": checks,
+                "operations": operations,
+                "delivery_mode": "chat",
                 "dataset_ids": dataset_ids,
                 "technical_snapshot_ids": technical_ids,
                 "schema_snapshot_ids": schema_ids,
@@ -190,19 +226,95 @@ class HandoffValidationTests(unittest.TestCase):
 
     def test_row_samples_and_non_aggregate_output_block(self) -> None:
         handoff = safe_handoff()
-        handoff["validation_request"]["row_samples"] = True
-        handoff["validation_request"]["aggregate_only"] = False
+        handoff["execution_request"]["row_samples"] = True
+        handoff["execution_request"]["aggregate_only"] = False
         report = handoff_tool.validate_handoff(handoff)
         codes = {item["code"] for item in report["findings"]}
         self.assertIn("ROW_SAMPLES_FORBIDDEN", codes)
         self.assertIn("AGGREGATE_ONLY_REQUIRED", codes)
 
-    def test_unsupported_metric_check_blocks(self) -> None:
+    def test_unsupported_operation_blocks(self) -> None:
         handoff = safe_handoff()
-        handoff["validation_request"]["checks"] = ["calculate_weekly_active_users"]
-        handoff["query_plan"]["catalog_handoff"]["checks"] = ["calculate_weekly_active_users"]
+        handoff["execution_request"]["operations"] = ["calculate_weekly_active_users"]
+        handoff["query_plan"]["catalog_handoff"]["operations"] = [
+            "calculate_weekly_active_users"
+        ]
         report = handoff_tool.validate_handoff(handoff)
-        self.assertIn("CHECK_NOT_ALLOWED", {item["code"] for item in report["findings"]})
+        self.assertIn("OPERATION_NOT_ALLOWED", {item["code"] for item in report["findings"]})
+
+    def test_bounded_analysis_on_ready_catalog_passes(self) -> None:
+        handoff = safe_handoff()
+        spec = copy.deepcopy(handoff["query_preview"]["spec"])
+        spec["request_type"] = "bounded_analysis"
+        spec["operations"] = ["count", "grouped_aggregate"]
+        spec["joins"] = []
+        spec["sources"] = [spec["sources"][0]]
+        spec["relationship_ids"] = []
+        spec["group_by"] = ["event_date"]
+        spec["output_fields"] = ["event_date", "event_count"]
+        spec["aggregations"] = [
+            {"function": "count", "column": "*", "alias": "event_count"}
+        ]
+        spec["sources"][0]["fields"] = ["event_date"]
+        preview = preview_tool.build_preview(spec)
+        handoff["catalog_plan"]["decision"] = "READY"
+        handoff["query_preview"] = preview
+        handoff["execution_request"] = copy.deepcopy(spec)
+        handoff["execution_request"]["query_spec_hash"] = preview["query_spec_hash"]
+        handoff["execution_request"]["authorised_executor"] = "approved-remote-python"
+        handoff["approval"]["approved_query_spec_hash"] = preview["query_spec_hash"]
+        handoff["query_plan"]["catalog_handoff"].update(
+            {
+                "query_spec_hash": preview["query_spec_hash"],
+                "operations": spec["operations"],
+                "dataset_ids": [
+                    "urn:li:dataset:(urn:li:dataPlatform:hdfs,example.left,PROD)"
+                ],
+                "technical_snapshot_ids": ["example.left@technical:v1"],
+                "schema_snapshot_ids": ["example.left@schema:v1"],
+                "relationship_ids": [],
+                "source_field_bindings": [
+                    {
+                        "dataset_id": (
+                            "urn:li:dataset:(urn:li:dataPlatform:hdfs,example.left,PROD)"
+                        ),
+                        "schema_snapshot_id": "example.left@schema:v1",
+                        "field": "event_date",
+                        "query_column": "event_date",
+                    }
+                ],
+            }
+        )
+        handoff["query_plan"]["columns"] = [
+            {
+                "name": "event_date",
+                "classification": "non_pii",
+                "classification_source": "accepted catalog evidence",
+                "uses": ["select", "group_by"],
+            },
+            {
+                "name": "event_count",
+                "classification": "non_pii",
+                "classification_source": "derived aggregate",
+                "uses": ["select", "output"],
+            },
+        ]
+        handoff["query_plan"]["joins"] = []
+        report = handoff_tool.validate_handoff(handoff)
+        self.assertEqual(report["status"], "PASS", report)
+
+    def test_analysis_requires_ready_catalog(self) -> None:
+        handoff = safe_handoff()
+        handoff["execution_request"]["request_type"] = "bounded_analysis"
+        handoff["execution_request"]["operations"] = ["count"]
+        report = handoff_tool.validate_handoff(handoff)
+        self.assertIn("EXECUTION_MODE_INVALID", {item["code"] for item in report["findings"]})
+
+    def test_approval_hash_mismatch_blocks(self) -> None:
+        handoff = safe_handoff()
+        handoff["approval"]["approved_query_spec_hash"] = "sha256:" + ("b" * 64)
+        report = handoff_tool.validate_handoff(handoff)
+        self.assertIn("APPROVAL_HASH_MISMATCH", {item["code"] for item in report["findings"]})
 
     def test_hash_and_pin_mismatch_block(self) -> None:
         handoff = safe_handoff()
@@ -252,6 +364,30 @@ class HandoffValidationTests(unittest.TestCase):
         handoff["query_plan"]["credential"] = "placeholder-value"
         report = handoff_tool.validate_handoff(handoff)
         self.assertIn("PROHIBITED_CONTENT", {item["code"] for item in report["findings"]})
+
+
+class QueryPreviewTests(unittest.TestCase):
+    def test_query_change_produces_new_hash(self) -> None:
+        handoff = safe_handoff()
+        original = handoff["query_preview"]
+        changed_spec = copy.deepcopy(original["spec"])
+        changed_spec["partition_scope"] = [{"date": "2026-01-02"}]
+        changed = preview_tool.build_preview(changed_spec)
+        self.assertNotEqual(original["query_spec_hash"], changed["query_spec_hash"])
+
+    def test_secret_key_is_rejected_before_preview(self) -> None:
+        handoff = safe_handoff()
+        spec = copy.deepcopy(handoff["query_preview"]["spec"])
+        spec["token"] = "placeholder"
+        with self.assertRaisesRegex(ValueError, "prohibited"):
+            preview_tool.build_preview(spec)
+
+    def test_chat_limit_is_bounded(self) -> None:
+        handoff = safe_handoff()
+        spec = copy.deepcopy(handoff["query_preview"]["spec"])
+        spec["chat_row_limit"] = 101
+        with self.assertRaisesRegex(ValueError, "chat_row_limit"):
+            preview_tool.build_preview(spec)
 
 
 if __name__ == "__main__":

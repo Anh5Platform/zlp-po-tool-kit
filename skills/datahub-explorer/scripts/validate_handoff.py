@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -12,13 +13,23 @@ from pathlib import Path
 from typing import Any
 
 
-ALLOWED_CHECKS = {
+VALIDATION_OPERATIONS = {
     "value_domain",
     "join_coverage",
     "join_cardinality",
     "null_behavior",
     "duplicate_behavior",
 }
+ANALYSIS_OPERATIONS = {
+    "count",
+    "sum",
+    "average",
+    "minimum",
+    "maximum",
+    "grouped_aggregate",
+}
+REQUEST_TYPES = {"bounded_validation", "bounded_analysis"}
+DELIVERY_MODES = {"chat", "csv"}
 JOIN_CHECKS = {"join_coverage", "join_cardinality"}
 HASH_PATTERN = re.compile(r"^sha256:[0-9a-f]{64}$")
 NON_HUMAN_APPROVER_PATTERN = re.compile(r"^(?:ai|agent|assistant|bot|model)(?:$|[-_: ])", re.I)
@@ -126,6 +137,11 @@ def compare_value(
         findings.append(finding("BLOCKED", "CONTEXT_MISMATCH", f"{label} does not match"))
 
 
+def canonical_hash(value: dict[str, Any]) -> str:
+    rendered = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(rendered.encode("utf-8")).hexdigest()
+
+
 def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
     findings: list[dict[str, str]] = []
 
@@ -139,8 +155,8 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
             )
         )
 
-    if envelope.get("handoff_version") != 1:
-        findings.append(finding("ERROR", "VERSION_INVALID", "handoff_version must be 1"))
+    if envelope.get("handoff_version") != 2:
+        findings.append(finding("ERROR", "VERSION_INVALID", "handoff_version must be 2"))
     if envelope.get("source_skill") != "build-datahub-catalog":
         findings.append(
             finding("ERROR", "SOURCE_SKILL_INVALID", "source_skill must be build-datahub-catalog")
@@ -152,7 +168,9 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
 
     catalog = as_object(envelope.get("catalog_plan"), "catalog_plan", findings)
     approval = as_object(envelope.get("approval"), "approval", findings)
-    request = as_object(envelope.get("validation_request"), "validation_request", findings)
+    preview = as_object(envelope.get("query_preview"), "query_preview", findings)
+    preview_spec = as_object(preview.get("spec"), "query_preview.spec", findings)
+    request = as_object(envelope.get("execution_request"), "execution_request", findings)
     query = as_object(envelope.get("query_plan"), "query_plan", findings)
     bridge = as_object(query.get("catalog_handoff"), "query_plan.catalog_handoff", findings)
 
@@ -165,12 +183,13 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
                 "catalog_plan.decision must be READY or READY_WITH_GAPS",
             )
         )
-    if decision == "READY_WITH_GAPS" and catalog.get("execution_mode") != "validation_only":
+    request_type = str(request.get("request_type", "")).strip()
+    if decision == "READY_WITH_GAPS" and request_type != "bounded_validation":
         findings.append(
             finding(
                 "BLOCKED",
                 "EXECUTION_MODE_INVALID",
-                "READY_WITH_GAPS requires execution_mode validation_only",
+                "READY_WITH_GAPS permits bounded_validation only",
             )
         )
 
@@ -198,22 +217,34 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
             )
         )
 
-    if request.get("request_type") != "bounded_query":
+    if request_type not in REQUEST_TYPES:
         findings.append(
             finding(
                 "BLOCKED",
                 "REQUEST_TYPE_INVALID",
-                "validation_request.request_type must be bounded_query",
+                "execution_request.request_type must be bounded_validation or bounded_analysis",
             )
         )
-    checks = string_list(request.get("checks"), "validation_request.checks", findings)
-    unsupported = sorted(set(checks) - ALLOWED_CHECKS)
+    operations = string_list(request.get("operations"), "execution_request.operations", findings)
+    allowed_operations = (
+        VALIDATION_OPERATIONS if request_type == "bounded_validation" else ANALYSIS_OPERATIONS
+    )
+    unsupported = sorted(set(operations) - allowed_operations)
     if unsupported:
         findings.append(
             finding(
                 "BLOCKED",
-                "CHECK_NOT_ALLOWED",
-                "unsupported validation checks: " + ", ".join(unsupported),
+                "OPERATION_NOT_ALLOWED",
+                "unsupported operations for request type: " + ", ".join(unsupported),
+            )
+        )
+    delivery_mode = str(request.get("delivery_mode", "")).strip()
+    if delivery_mode not in DELIVERY_MODES:
+        findings.append(
+            finding(
+                "BLOCKED",
+                "DELIVERY_MODE_INVALID",
+                "execution_request.delivery_mode must be chat or csv",
             )
         )
     if request.get("aggregate_only") is not True:
@@ -229,13 +260,13 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
             finding(
                 "BLOCKED",
                 "PARTITION_SCOPE_REQUIRED",
-                "validation_request.partition_scope must be explicit and non-empty",
+                "execution_request.partition_scope must be explicit and non-empty",
             )
         )
 
     query_hash = string_value(
         request.get("query_spec_hash"),
-        "validation_request.query_spec_hash",
+        "execution_request.query_spec_hash",
         findings,
         blocked=True,
     )
@@ -248,9 +279,40 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
             )
         )
 
+    preview_hash = string_value(
+        preview.get("query_spec_hash"),
+        "query_preview.query_spec_hash",
+        findings,
+        blocked=True,
+    )
+    if preview_spec:
+        recomputed_hash = canonical_hash(preview_spec)
+        if preview_hash != recomputed_hash:
+            findings.append(
+                finding(
+                    "BLOCKED",
+                    "PREVIEW_HASH_MISMATCH",
+                    "query_preview.query_spec_hash does not match its canonical spec",
+                )
+            )
+    approved_hash = string_value(
+        approval.get("approved_query_spec_hash"),
+        "approval.approved_query_spec_hash",
+        findings,
+        blocked=True,
+    )
+    if len({query_hash, preview_hash, approved_hash} - {""}) > 1:
+        findings.append(
+            finding(
+                "BLOCKED",
+                "APPROVAL_HASH_MISMATCH",
+                "approval, preview, and execution request must reference the same query hash",
+            )
+        )
+
     executor = string_value(
         request.get("authorised_executor"),
-        "validation_request.authorised_executor",
+        "execution_request.authorised_executor",
         findings,
         blocked=True,
     )
@@ -260,7 +322,7 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
             finding(
                 "BLOCKED",
                 "PRIVACY_CONTROLS_REQUIRED",
-                "validation_request.privacy_controls must be non-empty",
+                "execution_request.privacy_controls must be non-empty",
             )
         )
 
@@ -268,11 +330,11 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
     sources: list[dict[str, Any]] = []
     if not isinstance(sources_value, list) or not sources_value:
         findings.append(
-            finding("BLOCKED", "SOURCES_REQUIRED", "validation_request.sources must be non-empty")
+            finding("BLOCKED", "SOURCES_REQUIRED", "execution_request.sources must be non-empty")
         )
     else:
         for index, value in enumerate(sources_value):
-            source = as_object(value, f"validation_request.sources[{index}]", findings)
+            source = as_object(value, f"execution_request.sources[{index}]", findings)
             if source:
                 sources.append(source)
 
@@ -283,19 +345,19 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
     for index, source in enumerate(sources):
         dataset_id = string_value(
             source.get("dataset_id"),
-            f"validation_request.sources[{index}].dataset_id",
+            f"execution_request.sources[{index}].dataset_id",
             findings,
             blocked=True,
         )
         technical_id = string_value(
             source.get("technical_snapshot_id"),
-            f"validation_request.sources[{index}].technical_snapshot_id",
+            f"execution_request.sources[{index}].technical_snapshot_id",
             findings,
             blocked=True,
         )
         schema_id = string_value(
             source.get("schema_snapshot_id"),
-            f"validation_request.sources[{index}].schema_snapshot_id",
+            f"execution_request.sources[{index}].schema_snapshot_id",
             findings,
             blocked=True,
         )
@@ -303,7 +365,7 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
         technical_ids.append(technical_id)
         schema_ids.append(schema_id)
         fields = string_list(
-            source.get("fields"), f"validation_request.sources[{index}].fields", findings
+            source.get("fields"), f"execution_request.sources[{index}].fields", findings
         )
         source_field_identities.extend(
             (dataset_id, schema_id, normalise_field(field)) for field in fields
@@ -316,7 +378,7 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
         )
         relationships = []
     relationship_ids = [str(item).strip() for item in relationships if str(item).strip()]
-    if set(checks) & JOIN_CHECKS and not relationship_ids:
+    if set(operations) & JOIN_CHECKS and not relationship_ids:
         findings.append(
             finding(
                 "BLOCKED",
@@ -349,6 +411,37 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
                 "authorised_executor must match query_plan.profile_name",
             )
         )
+
+    preview_request_keys = (
+        "request_type",
+        "business_question",
+        "decision_supported",
+        "grain",
+        "timezone",
+        "profile_name",
+        "delivery_mode",
+        "chat_row_limit",
+        "aggregate_only",
+        "row_samples",
+        "operations",
+        "partition_scope",
+        "sources",
+        "filters",
+        "joins",
+        "group_by",
+        "aggregations",
+        "output_fields",
+        "privacy_controls",
+    )
+    for key in preview_request_keys:
+        if preview_spec.get(key) != request.get(key):
+            findings.append(
+                finding(
+                    "BLOCKED",
+                    "PREVIEW_REQUEST_MISMATCH",
+                    f"execution_request.{key} does not match the approved preview",
+                )
+            )
 
     catalog_time = as_object(catalog.get("time_range"), "catalog_plan.time_range", findings)
     query_time = as_object(query.get("time_range"), "query_plan.time_range", findings)
@@ -464,7 +557,8 @@ def validate_handoff(envelope: dict[str, Any]) -> dict[str, Any]:
 
     expected_pins = {
         "query_spec_hash": query_hash,
-        "checks": checks,
+        "operations": operations,
+        "delivery_mode": delivery_mode,
         "dataset_ids": dataset_ids,
         "technical_snapshot_ids": technical_ids,
         "schema_snapshot_ids": schema_ids,
