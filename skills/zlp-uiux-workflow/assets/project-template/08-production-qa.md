@@ -7,6 +7,7 @@
 | Unapproved custom components | 0 |  |  |
 | Hardcoded token deviations | 0 |  |  |
 | Screens without approved option | 0 |  |  |
+| Options without principle decision | 0 |  |  |
 | Broken prototype transitions | 0 |  |  |
 | Open blocking warnings | 0 |  |  |
 

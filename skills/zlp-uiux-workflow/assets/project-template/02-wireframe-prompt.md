@@ -2,6 +2,11 @@
 
 ## Source ticket/brief
 
+## Applied universal principles
+
+| Principle ID | Wireframe requirement | Applicable screens/states |
+|---|---|---|
+
 ## Prompt
 
 ```text
@@ -12,3 +17,8 @@
 
 | Version | Tool | Date | Change |
 |---|---|---|---|
+
+## Prototype boundary
+
+This artifact requests static wireframes and a state library only. Interactive
+prototype wiring starts in Stage 4.
