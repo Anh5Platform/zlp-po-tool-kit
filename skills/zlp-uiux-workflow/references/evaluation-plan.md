@@ -4,8 +4,9 @@
 
 `experimental`
 
-The workflow has passed one end-to-end pilot. It has not yet been independently
-tested by a second PO on a clean Figma Free account and device.
+The workflow has passed one end-to-end pilot. A second-PO clean-room attempt
+exposed a missing wireframe-read path when no Figma connector was available.
+Local Wireframe Intake was added; independent end-to-end re-test is pending.
 
 ## Case 1 — Complete prototype input
 
@@ -48,11 +49,37 @@ Observed:
 - PASS in deterministic project initialization/validation.
 - Workflow remains before Step 3.5 and exposes missing inputs as blockers.
 
+## Case 3 — Clean PO without Figma connector
+
+Scenario: a second PO has a valid Figma URL and local Prototype Kit, but their
+AI session has no browser/Figma connector.
+
+Previous observed failure:
+
+- Agent stopped at Stage 0 and required a manual PDF/PNG export.
+- Root cause was package capability, not PO access: Bridge could write options
+  but could not expose selected wireframes to the agent.
+
+Expected after Local Intake update:
+
+- Setup script registers the bundled MCP without npm install.
+- Bridge connection check succeeds on `127.0.0.1:3847`.
+- PO selects a state-family section and performs one explicit Sync.
+- Agent lists screens, reads one outline and one preview without PDF/PNG.
+- Agent proceeds to Stage 3/3.5 and retains normal option/approval gates.
+- Restarting the AI client clears the in-memory snapshot; re-sync restores it.
+
+Observed:
+
+- Deterministic protocol, intake, origin-rejection and payload tests pass.
+- Independent second-PO UI re-test is pending.
+
 ## Acceptance criteria for validated status
 
 - A second PO completes onboarding from a clean Figma Free account.
 - The PO imports the approved Prototype Kit and local Bridge without author
   assistance.
+- The PO syncs wireframes through Local Intake without manual PDF/PNG export.
 - At least one incomplete or ambiguous wireframe state produces an explicit
   warning rather than invented UI.
 - Option board, promotion, prototype wiring and QA pass on a second feature.

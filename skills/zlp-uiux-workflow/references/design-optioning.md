@@ -8,6 +8,9 @@ Step 3.5 là một **design decision gate**, không chỉ là component audit. C
 1. Đọc `step-3-5-spec.md`.
 2. Xác nhận canonical screen set, source wireframe, file Figma riêng và Figma
    mode.
+   - Ưu tiên official Figma connector.
+   - Nếu connector unavailable, kiểm tra Local Intake `READY`, list screens và
+     đọc đúng state-family outline/preview. Không yêu cầu PDF/PNG.
 3. Với `free-local-kit`, kiểm tra local kit version/components. Với
    `workspace-library`, kiểm tra live library. Không suy luận từ tên hoặc
    screenshot.

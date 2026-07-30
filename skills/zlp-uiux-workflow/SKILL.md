@@ -18,7 +18,8 @@ production.
 ## Bắt đầu
 
 1. Đọc `references/workflow.md`; với project mới đọc thêm
-   `references/onboarding.md` và `references/dependencies.md`.
+   `references/onboarding.md`, `references/dependencies.md` và
+   `references/local-wireframe-intake.md`.
 2. Nếu resume, đọc `project.json`, chạy `scripts/validate_project.py`, sau đó chỉ
    tiếp tục stage chưa hoàn thành. Không đọc toàn bộ thư mục project.
 3. Hỏi tối đa ba câu ngắn trong một lượt. Không hỏi lại thông tin đã có.
@@ -34,8 +35,8 @@ Required inputs theo stage:
 
 - Project name, product domain và điểm bắt đầu: idea hoặc wireframe.
 - Canonical wireframe/state set trước Step 3.5.
-- Với `free-local-kit`: PO Prototype Kit trong file Figma và catalog JSON do
-  Bridge xuất.
+- Với `free-local-kit`: PO Prototype Kit trong file Figma, catalog JSON và
+  canonical wireframe snapshot do Bridge sync tới Local Intake.
 - Với `workspace-library`: quyền đọc/ghi file và live library tương ứng.
 - UXD reference URLs nếu PO có design đã bàn giao trước đây.
 
@@ -78,6 +79,8 @@ Chỉ nạp artifact của stage hiện tại:
   đa 30 kết quả mỗi lượt.
 - Mỗi spec chỉ chứa một state family hoặc tối đa 4 screens. Reuse approved
   recipe; không lặp lại mô tả dài trong prompt.
+- Với wireframe snapshot, gọi `list_wireframe_screens` một lần; sau đó chỉ đọc
+  outline/preview của state family đang xử lý. Không nạp toàn bộ preview.
 
 ## Quy tắc điều phối
 
@@ -99,6 +102,8 @@ Chỉ nạp artifact của stage hiện tại:
   `02-wireframe-prompt.md`.
 - Stage 2–3: dùng ID `S01`..., đặt state family cạnh nhau; chỉ freeze sau khi PO
   duyệt copy, hierarchy, order và state coverage.
+- Nếu không có Figma connector, dùng Local Wireframe Intake. Không dừng ở
+  Figma URL và không yêu cầu export PDF/PNG khi Intake đang `READY`.
 - UXD references: distill composition, hierarchy, interaction và content
   treatment để PO duyệt. Link không đọc được thì dùng page
   `00 — UXD REFERENCES — READ ONLY`.
@@ -106,9 +111,10 @@ Chỉ nạp artifact của stage hiện tại:
 ## Figma mode
 
 - `free-local-kit`: PO Duplicate canonical DS to Drafts; Bridge scan một lần,
-  cache catalog, resolve-on-demand và dựng option-spec v2 bằng local instances.
-  Không cần Workspace/MCP; không suy geometry từ `DESIGN.md`. PO chỉ review,
-  kéo cả frame hoặc Promote.
+  sync selection qua loopback Local Intake, cache catalog, resolve-on-demand và
+  dựng option-spec v2 bằng local instances. Không cần Figma Workspace/MCP;
+  Local Intake MCP được bundle trong package. Không suy geometry từ
+  `DESIGN.md`. PO chỉ review, kéo cả frame hoặc Promote.
 - `workspace-library`: kiểm tra file/library/MCP write rồi dùng official Figma
   skills với published instances.
 
@@ -133,6 +139,8 @@ owner/decision.
   PO phải lấy Prototype Kit từ nguồn được Library Owner phê duyệt.
 - Bridge là Figma Development Plugin local; PO phải import manifest bằng Figma
   Desktop. Skill không tự cài plugin vào Figma.
+- Local Intake setup tự khai báo MCP bằng CLI nhưng cần PO chạy lệnh với
+  `--apply` và restart client; skill không âm thầm sửa cấu hình.
 - Nếu catalog, canonical wireframe, component evidence hoặc approval còn thiếu,
   dừng đúng gate và ghi blocker; không suy đoán component hoặc tự chế UI.
 - Step 1 phụ thuộc `zlp-ticket-tool`. Nếu thiếu nhưng brief đã được duyệt, có

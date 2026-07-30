@@ -51,7 +51,9 @@ Agent kiểm tra trước:
 
 - `zlp-ticket-tool` discoverable.
 - Với `free-local-kit`: kit imported, local components/styles available và local
-  bridge installed nếu cần automation.
+  Bridge installed.
+- Nếu Figma connector không đọc được wireframe: Local Wireframe Intake MCP
+  available và status `READY` sau khi PO sync selection.
 - Với `workspace-library`: Figma MCP tools available, URL editable và libraries
   published/available.
 - Stitch MCP hoặc browser access nếu PO chọn Stitch.
@@ -70,9 +72,23 @@ Ghi từng dependency:
 | Design System | READY/BLOCKED | Canonical package URL | Duplicate to Drafts |
 | UXD references | READY/EMPTY/BLOCKED | URL count/access | Add links or copy frames |
 | PO kit | IMPORTED/OUTDATED/MISSING | version/checksum | Import/update |
+| Local Intake | READY/EMPTY/MISSING | MCP status/syncedAt | Setup/restart/sync |
 | Figma MCP | CONNECTED/OPTIONAL/BLOCKED | tool call | Authenticate if workspace mode |
 | Live DS library | ADDED/OPTIONAL/MISSING | library list | Add only in workspace mode |
 | Stitch | CONNECTED/OPTIONAL/BLOCKED | project read | Configure MCP/browser |
+
+### Access decision
+
+Agent phải thử theo thứ tự:
+
+1. Official Figma connector nếu session có sẵn và đọc được node.
+2. Local Wireframe Intake theo
+   `references/local-wireframe-intake.md`.
+3. Chỉ khi cả hai đều unavailable mới yêu cầu PDF/PNG.
+
+Một Figma URL hợp lệ nhưng connector unavailable không phải blocker nếu Local
+Intake `READY`. Nếu Intake `EMPTY`, yêu cầu đúng một hành động: chọn
+frame/section và bấm **Sync selected wireframes to agent**.
 
 ## 4. Project initialization
 

@@ -12,6 +12,7 @@ Created: {{DATE}}
 | UXD reference URLs | UNKNOWN |  | Add URL list; no metadata |
 | PO Prototype Kit | UNKNOWN |  | Version/checksum |
 | Local Figma bridge | UNKNOWN |  | Required for free automation |
+| Local Wireframe Intake | UNKNOWN |  | Setup/restart/sync if no connector |
 | Figma MCP | OPTIONAL |  | Required for workspace mode |
 | Live component library | OPTIONAL |  | Workspace mode only |
 | Wireframe tool/source | UNKNOWN |  |  |
@@ -27,6 +28,8 @@ Created: {{DATE}}
 
 - UXD reference URLs:
 - Wireframe URL:
+- Wireframe read path: Figma connector / Local Intake / fallback
+- Local Intake syncedAt:
 
 ## Data and security
 

@@ -12,6 +12,9 @@ const DOCUMENT_ID_KEY = "bridge-document-id";
 const OPTION_ROLE_KEY = "bridge-role";
 const OPTION_ROLE = "option";
 const CANONICAL_ROLE = "canonical";
+const MAX_WIREFRAME_SCREENS = 24;
+const MAX_WIREFRAME_NODES_PER_SCREEN = 4000;
+const MAX_WIREFRAME_DEPTH = 16;
 const ALLOWED_NODE_TYPES = new Set(["container", "instance", "text", "spacer"]);
 const ALLOWED_LAYOUT_MODES = new Set(["VERTICAL", "HORIZONTAL", "NONE"]);
 const ALLOWED_SIZING = new Set(["FIXED", "HUG", "FILL"]);
@@ -1449,6 +1452,230 @@ async function getEnvironment() {
   };
 }
 
+function selectedWireframeCandidates() {
+  const allowed = new Set(["FRAME", "COMPONENT", "INSTANCE", "GROUP"]);
+  const result = [];
+  const seen = new Set();
+
+  function add(node) {
+    if (!node || !allowed.has(node.type) || seen.has(node.id)) return;
+    seen.add(node.id);
+    result.push(node);
+  }
+
+  for (const node of figma.currentPage.selection) {
+    if (node.type === "SECTION") {
+      node.children.forEach(add);
+    } else {
+      add(node);
+    }
+  }
+  if (!result.length) {
+    fail(
+      "Chọn ít nhất một screen frame, hoặc một section có các screen frames trực tiếp bên trong."
+    );
+  }
+  if (result.length > MAX_WIREFRAME_SCREENS) {
+    fail(
+      `Selection có ${result.length} screens; tối đa ${MAX_WIREFRAME_SCREENS} mỗi lần sync.`
+    );
+  }
+  return result;
+}
+
+function compactPaints(value) {
+  if (!Array.isArray(value)) return undefined;
+  const paints = value
+    .filter(paint => paint && paint.visible !== false)
+    .slice(0, 4)
+    .map(paint => {
+      const result = { type: paint.type };
+      if (paint.type === "SOLID" && paint.color) {
+        result.color = [
+          Math.round(paint.color.r * 255),
+          Math.round(paint.color.g * 255),
+          Math.round(paint.color.b * 255)
+        ];
+        if (paint.opacity !== undefined) result.opacity = paint.opacity;
+      }
+      return result;
+    });
+  return paints.length ? paints : undefined;
+}
+
+function compactComponentProperties(node) {
+  if (!("componentProperties" in node) || !node.componentProperties) {
+    return undefined;
+  }
+  const result = {};
+  for (const [key, property] of Object.entries(node.componentProperties)) {
+    result[key] = {
+      type: property.type,
+      value:
+        typeof property.value === "string" ||
+        typeof property.value === "boolean"
+          ? property.value
+          : String(property.value)
+    };
+  }
+  return Object.keys(result).length ? result : undefined;
+}
+
+function compactReactions(node) {
+  if (!("reactions" in node) || !Array.isArray(node.reactions)) return undefined;
+  const reactions = node.reactions.slice(0, 8).map(reaction => ({
+    trigger: reaction.trigger ? reaction.trigger.type : "UNKNOWN",
+    actions: Array.isArray(reaction.actions)
+      ? reaction.actions.slice(0, 4).map(action => ({
+          type: action.type,
+          destinationId:
+            action.destinationId === null ? null : action.destinationId,
+          navigation: action.navigation
+        }))
+      : []
+  }));
+  return reactions.length ? reactions : undefined;
+}
+
+function compactWireframeNode(node, depth, counter) {
+  counter.count += 1;
+  if (counter.count > MAX_WIREFRAME_NODES_PER_SCREEN) {
+    counter.truncated = true;
+    return null;
+  }
+
+  const result = {
+    id: node.id,
+    name: node.name,
+    type: node.type
+  };
+  if ("visible" in node && node.visible === false) result.visible = false;
+  if ("opacity" in node && node.opacity !== 1) result.opacity = node.opacity;
+  if ("x" in node) result.x = Math.round(node.x * 100) / 100;
+  if ("y" in node) result.y = Math.round(node.y * 100) / 100;
+  if ("width" in node) result.width = Math.round(node.width * 100) / 100;
+  if ("height" in node) result.height = Math.round(node.height * 100) / 100;
+
+  if ("layoutMode" in node && node.layoutMode !== "NONE") {
+    result.layoutMode = node.layoutMode;
+    result.itemSpacing = node.itemSpacing;
+    result.padding = [
+      node.paddingTop,
+      node.paddingRight,
+      node.paddingBottom,
+      node.paddingLeft
+    ];
+    result.primaryAxisAlignItems = node.primaryAxisAlignItems;
+    result.counterAxisAlignItems = node.counterAxisAlignItems;
+  }
+  if ("layoutSizingHorizontal" in node) {
+    result.horizontalSizing = node.layoutSizingHorizontal;
+    result.verticalSizing = node.layoutSizingVertical;
+  }
+
+  const fills = "fills" in node ? compactPaints(node.fills) : undefined;
+  const strokes = "strokes" in node ? compactPaints(node.strokes) : undefined;
+  if (fills) result.fills = fills;
+  if (strokes) result.strokes = strokes;
+  if ("cornerRadius" in node && typeof node.cornerRadius === "number") {
+    result.cornerRadius = node.cornerRadius;
+  }
+
+  if (node.type === "TEXT") {
+    result.characters = node.characters.slice(0, 2000);
+    result.fontSize =
+      typeof node.fontSize === "number" ? node.fontSize : "MIXED";
+    result.fontName =
+      node.fontName && node.fontName !== figma.mixed
+        ? node.fontName
+        : "MIXED";
+    result.textAlignHorizontal = node.textAlignHorizontal;
+    result.textAutoResize = node.textAutoResize;
+  }
+
+  const componentProperties = compactComponentProperties(node);
+  if (componentProperties) result.componentProperties = componentProperties;
+  const reactions = compactReactions(node);
+  if (reactions) result.reactions = reactions;
+
+  if (
+    depth < MAX_WIREFRAME_DEPTH &&
+    "children" in node &&
+    Array.isArray(node.children)
+  ) {
+    const children = [];
+    for (const child of node.children) {
+      const compact = compactWireframeNode(child, depth + 1, counter);
+      if (compact) children.push(compact);
+      if (counter.truncated) break;
+    }
+    if (children.length) result.children = children;
+  } else if ("children" in node && node.children.length) {
+    counter.truncated = true;
+  }
+  return result;
+}
+
+function inferredScreenId(node, index, used) {
+  const match = String(node.name).match(/\bS\d{2,3}[A-Z]?\b/i);
+  const base = match
+    ? match[0].toUpperCase()
+    : `W${String(index + 1).padStart(2, "0")}`;
+  let candidate = base;
+  let suffix = 2;
+  while (used.has(candidate)) {
+    candidate = `${base}-${suffix}`;
+    suffix += 1;
+  }
+  used.add(candidate);
+  return candidate;
+}
+
+async function exportWireframeSelection() {
+  const candidates = selectedWireframeCandidates();
+  const usedIds = new Set();
+  const screens = [];
+
+  for (let index = 0; index < candidates.length; index += 1) {
+    const node = candidates[index];
+    const counter = { count: 0, truncated: false };
+    const outline = compactWireframeNode(node, 0, counter);
+    const previewWidth = Math.max(1, Math.min(780, Math.round(node.width)));
+    const previewBytes = await node.exportAsync({
+      format: "PNG",
+      constraint: { type: "WIDTH", value: previewWidth }
+    });
+    const textCount = "findAll" in node
+      ? node.findAll(child => child.type === "TEXT").length
+      : node.type === "TEXT"
+        ? 1
+        : 0;
+    screens.push({
+      screenId: inferredScreenId(node, index, usedIds),
+      nodeId: node.id,
+      name: node.name,
+      width: node.width,
+      height: node.height,
+      nodeCount: counter.count,
+      textCount,
+      truncated: counter.truncated,
+      outline,
+      previewBytes
+    });
+  }
+
+  return {
+    version: 1,
+    source: {
+      fileName: figma.root.name,
+      pageId: figma.currentPage.id,
+      pageName: figma.currentPage.name,
+      syncedAt: new Date().toISOString()
+    },
+    screens
+  };
+}
+
 figma.ui.onmessage = async message => {
   try {
     if (!message || typeof message !== "object") fail("Message không hợp lệ.");
@@ -1473,6 +1700,11 @@ figma.ui.onmessage = async message => {
         fail('Chưa có cache. Bấm "Scan / Refresh PO Kit" trước.');
       }
       send("cached-catalog-result", publicCatalog(record));
+      return;
+    }
+
+    if (message.type === "export-wireframe-selection") {
+      send("wireframe-export-result", await exportWireframeSelection());
       return;
     }
 
