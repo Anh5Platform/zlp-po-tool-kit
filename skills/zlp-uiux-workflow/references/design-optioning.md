@@ -1,25 +1,29 @@
 # ZaloPay Design Optioning
 
 Step 3.5 là một **design decision gate**, không chỉ là component audit. Chưa
-được dựng polished final screens hoặc nối prototype ở stage này.
+được dựng polished final screens hoặc nối prototype ở stage này. Interaction
+graph chỉ là specification đầu vào cho Step 4.
 
 ## Chuẩn bị
 
 1. Đọc `step-3-5-spec.md`.
-2. Xác nhận canonical screen set, source wireframe, file Figma riêng và Figma
+2. Đọc `product-design-principles.md`; chọn principle liên quan theo state
+   family, không áp toàn bộ checklist lên mọi screen.
+3. Xác nhận canonical screen set, source wireframe, file Figma riêng và Figma
    mode.
    - Ưu tiên official Figma connector.
    - Nếu connector unavailable, kiểm tra Local Intake `READY`, list screens và
      đọc đúng state-family outline/preview. Không yêu cầu PDF/PNG.
-3. Với `free-local-kit`, kiểm tra local kit version/components. Với
+4. Với `free-local-kit`, kiểm tra local kit version/components. Với
    `workspace-library`, kiểm tra live library. Không suy luận từ tên hoặc
    screenshot.
-4. Review theo state family, không review từng frame cô lập.
-5. Với `free-local-kit`, yêu cầu catalog JSON từ nút **Scan PO Kit** của Local
+5. Review theo state family, không review từng frame cô lập.
+6. Với `free-local-kit`, yêu cầu catalog JSON từ nút **Scan PO Kit** của Local
    Bridge. Catalog là evidence bắt buộc để sinh option-spec.
-6. Đọc mọi URL trong `sources.uxdReferenceUrls` như design UXD đã chốt để
-   release. Tự suy ra product principles và cho PO confirm; không yêu cầu
-metadata cho từng link.
+7. Đọc mọi URL trong `sources.uxdReferenceUrls` như design UXD đã chốt để
+   release. Tóm tắt precedent riêng của project và cho PO confirm; không yêu
+   cầu metadata cho từng link. Dùng reference để diễn giải universal principle
+   trong product context, không tạo hệ principle khác.
 
 Không đưa toàn bộ catalog vào prompt. Lưu file JSON local rồi query theo từng
 state family:
@@ -67,15 +71,17 @@ Giữ nguyên business rule, copy đã khóa, interaction intent và approved co
 families. Chỉ thay đổi composition, density, hierarchy, surface treatment,
 illustration treatment hoặc CTA hierarchy trong giới hạn Design System.
 
-Áp dụng UXD reference như precedent cho composition/interaction, không dùng làm
-component source. Khi reference cũ xung đột Design System hiện hành, Design
-System thắng và ghi warning.
+Áp dụng tối đa 3 principle ID từ `product-design-principles.md` và UXD reference
+như precedent cho composition/interaction, không dùng chúng làm component
+source. Khi reference cũ xung đột Design System hiện hành, Design System thắng
+và ghi warning.
 
 Mỗi option phải có:
 
 - Component recipe cụ thể.
 - Wireframe/thumbnail composition đủ để PO digest.
 - Điểm khác baseline.
+- Principle ID đã áp dụng.
 - Trade-off và recommendation.
 - `NOT FOUND`/custom illustration label nếu có.
 

@@ -13,9 +13,9 @@
 | Stage | Input chính | Output bắt buộc | Exit gate |
 |---|---|---|---|
 | 0 Onboarding | Project/domain/tool context | `project.json`, preflight | Dependencies và allowlist rõ |
-| 1 Idea | Idea, user, evidence | Product brief, UX ticket, wireframe prompt | Problem/scope rõ |
-| 2 Wireframe | Approved prompt | Screens + state library | Flow có thể review |
-| 3 Freeze | Edited wireframes via connector/Local Intake | Canonical screen set | PO khóa copy/layout/flow |
+| 1 Idea | Idea, user, evidence | Product brief, UX ticket, principle-aware wireframe prompt | Problem/scope rõ |
+| 2 Wireframe | Approved prompt | Static screens + state library | Flow có thể review |
+| 3 Freeze | Edited static wireframes via connector/Local Intake | Canonical screen set | PO khóa copy/layout/flow |
 | 3.5 Optioning | Canonical set + kit catalog | Inventory, mapping, Bridge-rendered options, decision log | Option được chọn |
 | 4 Production | Approved option frames | Canonical promotion, prototype, QA | Compliance pass |
 | 5 Handoff | Final prototype | Dev-ready package, retrospective | Owner nhận handoff |
@@ -51,6 +51,8 @@ Agent cập nhật file hiện có, không tạo các tên `final-2`, `latest` h
 - Không đẩy screenshot có PII hay library dump vào repo.
 - `NOT FOUND` là output hợp lệ; component tự chế không phải fallback mặc định.
 - Mỗi screen/state có ít nhất hai option trong Step 3.5.
+- Mỗi option ghi tối đa 3 principle ID liên quan; principle không thay thế
+  component evidence.
 - Option exploration và option-frame generation kết thúc trước Step 4.
 - Trong `free-local-kit`, PO không ráp component; Bridge tạo option UI và PO chỉ
   chọn/kéo nguyên option.
@@ -58,6 +60,10 @@ Agent cập nhật file hiện có, không tạo các tên `final-2`, `latest` h
   PDF/PNG thủ công chỉ là fallback cuối, không phải onboarding mặc định.
 - Local Intake chỉ đọc selection mà PO chủ động sync. Nếu snapshot cũ, kiểm tra
   `source.syncedAt` và yêu cầu sync lại trước khi audit.
+- Stage 1–3.5 không tạo interactive prototype. Flow arrows, annotations và
+  interaction graph ở các stage này chỉ là specification.
+- Prototype wiring, flow starting point và interaction QA chỉ bắt đầu ở Stage
+  4 sau Gate C.
 
 ## 4. Approval gates
 
@@ -70,6 +76,8 @@ Agent cập nhật file hiện có, không tạo các tên `final-2`, `latest` h
 
 - Screen/state set có tên ổn định.
 - Copy, hierarchy, order và interaction intent được PO freeze.
+- Universal principles liên quan đã được review và deviation được ghi rõ.
+- Không có prototype wiring; chỉ có static flow/state specification.
 
 ### Gate C — Design options
 

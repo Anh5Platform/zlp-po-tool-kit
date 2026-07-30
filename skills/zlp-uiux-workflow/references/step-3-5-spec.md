@@ -20,9 +20,11 @@
 - Locked copy/business rules.
 - UXD reference URL list nếu PO có; URL thuần, không metadata.
 
-Agent tự tổng hợp product principles từ các link UXD đã bàn giao. PO chỉ
-confirm/correct bản tổng hợp. Design System hiện hành vẫn quyết định
+Agent tự tổng hợp precedent riêng của project từ các link UXD đã bàn giao. PO
+chỉ confirm/correct bản tổng hợp. Design System hiện hành vẫn quyết định
 component/style; UXD references chỉ là composition/interaction precedent.
+Universal principles đã được distill trong `product-design-principles.md`;
+không mở lại các source nền ở mỗi project.
 
 ## 2. Screen inventory
 
@@ -75,6 +77,7 @@ Mỗi option có:
 | Component recipe | Exact instances/variants |
 | Composition | Layout đủ rõ để review |
 | Differences | Khác wireframe/canonical ở đâu |
+| Applied principles | Tối đa 3 principle ID và cách thể hiện |
 | Trade-off | Clarity, density, effort, risk |
 | Warnings | NOT FOUND/custom illustration |
 | Recommendation | Chọn/không chọn và lý do |

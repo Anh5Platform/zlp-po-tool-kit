@@ -84,8 +84,9 @@ có seat/quyền file/library phù hợp.
 
 ### Google Stitch
 
-Dùng để tạo wireframe và state library. Không dùng Stitch output làm bằng chứng
-design-system compliance.
+Dùng để tạo static wireframe và state library. Không yêu cầu Stitch nối
+prototype ở Stage 2–3 và không dùng Stitch output làm bằng chứng design-system
+compliance.
 
 ### Google Labs Stitch Skills
 
