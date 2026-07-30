@@ -1,6 +1,6 @@
 ---
 name: jupyterhub-hdfs-pme
-description: Execute an approved, governed Jupyter query plan against HDFS through a remote Spark kernel, including PME or PDP encrypted Parquet. Use after datahub-explorer and jupyter-skill have pinned sources, validated non-PII fields, shown an exact query preview, and recorded human confirmation. Also use to guide users through safe Jupyter and PME token onboarding without placing credential values in chat or notebook cells.
+description: Execute an approved, governed Jupyter query plan against HDFS through a remote Spark kernel, including plain or PME-encrypted Parquet. Use after datahub-explorer and jupyter-skill have pinned sources, validated non-PII fields, shown an exact query preview, and recorded human confirmation. Also use to guide users through safe Jupyter and PME token onboarding without placing credential values in chat or notebook cells.
 license: MIT
 ---
 
@@ -94,7 +94,7 @@ The renderer:
 - selects only approved source fields;
 - prunes explicit partitions;
 - applies cheap filters before aggregations;
-- supports plain, PME, and PDP read paths; and
+- supports plain and direct-PME read paths and blocks unsupported encryption modes; and
 - includes the approved hash in the generated program.
 
 Treat the generated file as a private execution artifact. Do not publish paths or source metadata.
@@ -110,7 +110,8 @@ Apply these non-negotiable mechanics from [Spark runtime](references/spark-runti
 - configure the approved network proxy on both driver and executor;
 - inspect `applicationId` after a startup timeout;
 - use the JVM FileSystem API for HDFS partition checks; and
-- use PDP Masking Lib only when the approved source specifies PDP or legacy wrapper access.
+- return `BLOCKED_CAPABILITY` when a source requires the PDP legacy wrapper; do not silently use a
+  direct PME read instead.
 
 Do not echo Spark configuration entries whose values may be private.
 

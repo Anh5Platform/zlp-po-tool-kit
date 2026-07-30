@@ -34,8 +34,8 @@ Never print the Hadoop configuration.
 ## PME versus PDP
 
 - Use direct PME Parquet reading when the approved source specifies PME and a direct HDFS path.
-- Use the PDP Masking wrapper when the approved source specifies PDP, a legacy cluster wrapper, or
-  a DataHub-URN read contract.
+- The bundled renderer does not yet implement the PDP legacy wrapper. Return
+  `BLOCKED_CAPABILITY` when the approved source requires it; do not substitute a direct PME read.
 - Read plain Parquet directly when the source specifies `plain`; do not initialise decryption
   unnecessarily.
 
