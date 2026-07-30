@@ -116,6 +116,18 @@ Reviews a proposed product feature in any domain before prioritisation or a scop
 
 Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and can prepare an opt-in local setup plan for approved Jira or Confluence tooling without storing credentials.
 
+#### po-prototype-pipeline
+
+Turns a feature idea into a designer-ready interactive prototype through a
+7-phase, gated pipeline: feature prompt, module/user-story breakdown,
+structured PRD, HTML click-through skeleton, feedback rounds, UX copy review,
+and a 4-part handoff package (prototype, PRD, change log, interaction notes).
+It needs no Figma file or design-system library — only a markdown- and
+HTML-capable agent — so it front-loads flow and logic decisions cheaply,
+before any governed Figma work starts. See "Relationship to
+zlp-uiux-workflow" in its `SKILL.md` for how the two skills sequence
+together instead of overlapping.
+
 #### zlp-uiux-workflow
 
 Guides a ZaloPay PO/PM from an idea or frozen wireframe through Design System
