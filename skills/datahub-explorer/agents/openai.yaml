@@ -1,0 +1,4 @@
+interface:
+  display_name: "DataHub Explorer"
+  short_description: "Discover governed sources and validate safely"
+  default_prompt: "Use $datahub-explorer to discover governed data sources and, after approval, run bounded non-PII validation through $jupyter-skill."
