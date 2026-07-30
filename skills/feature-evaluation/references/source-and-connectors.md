@@ -38,9 +38,9 @@ Do not use a browser scrape when a structured connector can retrieve the same au
 
 Search in this order:
 
-1. exact feature name, ticket key, page title, service, merchant, or partner;
+1. exact feature name, ticket key, page title, product, service, customer segment, or external dependency;
 2. affected flow and synonymous feature terms;
-3. failure mode and control terms, such as duplicate, timeout, callback, retry, idempotency, refund, settlement, reconciliation, fee, fraud, rollback, incident, post-mortem, or RCA.
+3. failure mode and control terms relevant to the classified domain, such as abandonment, incorrect state, duplicate action, timeout, stale data, compatibility, access, abuse, rollback, incident, experiment, post-mortem, or RCA.
 
 Bound searches by relevant project, space, product area, or time range when known. Do not invent a project key, space, or date range.
 

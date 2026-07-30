@@ -1,10 +1,10 @@
 ---
 name: feature-evaluation
-description: Review a proposed fintech or payments feature before prioritisation or any scope, timeline, or delivery commitment. Use to assess independently whether a feature is worth building now and whether its downstream Payment Core, operations, stakeholder, fraud, compliance, data, and integration risks are understood. Supports a concise chat review, stress-test hand-off, MD/PDF/DOCX export, and Confluence publication.
+description: Review a proposed product feature in any domain before prioritisation or any scope, timeline, or delivery commitment. Use to assess independently whether a feature is worth building now and whether its downstream customer, technology, data, operations, stakeholder, security, compliance, and domain-specific risks are understood. Supports a concise chat review, stress-test hand-off, MD/PDF/DOCX export, and Confluence publication.
 license: MIT
 ---
 
-# Evaluate a Fintech Feature
+# Evaluate a Product Feature
 
 Help the Product Owner answer two independent questions:
 
@@ -46,9 +46,9 @@ Separate retrieved facts, user statements, assumptions, hypotheses, and unknowns
 
 Use the domain table in the evaluation framework. Map:
 
-- customer and payment flows;
-- services, APIs, events, state transitions, ledgers, and data contracts potentially affected; and
-- stakeholders and teams that may need to decide, approve, operate, support, measure, or reconcile the feature.
+- user, business, and operational flows;
+- products, services, APIs, events, state transitions, business rules, models, and data contracts potentially affected; and
+- stakeholders and teams that may need to decide, approve, build, operate, support, measure, govern, or reconcile outcomes.
 
 Select questions from the mapped domains. Never output the complete framework as a generic checklist.
 
@@ -60,7 +60,7 @@ Follow the source rules. When Jira or Confluence is available, search for releva
 - affected flow or service; and
 - material risk keywords.
 
-Use only cases with a clear causal or control-boundary similarity and a traceable source. Explain the lesson and why it transfers. Always check the Cashier-Specific Lessons and Integration Contracts sections of the framework.
+Use only cases with a clear causal or control-boundary similarity and a traceable source. Explain the lesson and why it transfers. Always check the Domain-Specific Control Hypotheses and Integration Contracts sections of the framework.
 
 State one of these precisely:
 
@@ -116,10 +116,11 @@ Do not fabricate ROI. If value or timing cannot be confirmed, stop under Step 4 
 
 Review only relevant items across:
 
-- Payment Core;
-- Operations;
-- Stakeholders;
-- Risk & Compliance.
+- Product & Customer;
+- Technology & Data;
+- Operations & Stakeholders;
+- Risk, Security & Compliance; and
+- any applicable domain module in the framework.
 
 Tailor each risk to a concrete flow, boundary, or failure mode. Score it using the framework. Keep internal P3 findings for completeness but include only P1 and P2 in Quick mode.
 
@@ -165,7 +166,7 @@ Bạn muốn làm gì tiếp?
 
 - Stress test — kiểm tra sâu verdict và assumptions (`/grill [feature]`)
 - MD + PDF + DOCX — lưu vào ~/Documents/report/
-- Confluence — tạo page mới trong personal space
+- Confluence — tạo page mới trong target space
 - Không cần — kết thúc
 ```
 

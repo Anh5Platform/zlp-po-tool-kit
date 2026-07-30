@@ -4,12 +4,12 @@ Use this mode only when the user says “confluence”, “publish”, “đưa 
 
 ## Target and safety
 
-- Space: `<personal-space-key>`
+- Space: `<space-key>`
 - Parent page ID: `<parent-page-id>`
 - Page title: `[Feature evaluation] - <Short name>`
 - Representation: Confluence storage XML
 
-Resolve the space key and parent page ID from the user's explicit request or authorised local configuration. Never hardcode or infer an employee identifier, personal space, or parent page in a reusable skill.
+Resolve the space key and parent page ID from the user's explicit request or authorised local configuration. Support personal or team spaces. Never hardcode or infer an employee identifier, space, or parent page in a reusable skill.
 
 Before creating the page, resolve and show the exact title, space, and parent. Creation is an external write and requires the user's explicit publication request. Create a new page; do not overwrite an existing page unless the user separately authorises that exact update.
 
@@ -173,7 +173,7 @@ Content-Type: application/json
   "type": "page",
   "title": "[Feature evaluation] - <Short name>",
   "ancestors": [{"id": "<parent-page-id>"}],
-  "space": {"key": "<personal-space-key>"},
+  "space": {"key": "<space-key>"},
   "body": {
     "storage": {
       "value": "<escaped storage XML>",

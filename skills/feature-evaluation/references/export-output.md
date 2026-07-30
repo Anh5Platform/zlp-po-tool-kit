@@ -58,7 +58,7 @@ Style:
 - clean white background;
 - alternating light table rows;
 - readable Vietnamese-capable sans-serif font;
-- restrained ZaloPay visual identity without fabricating a logo asset.
+- restrained professional visual identity without fabricating brand assets.
 
 ## DOCX
 

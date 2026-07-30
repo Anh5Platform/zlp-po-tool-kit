@@ -25,7 +25,7 @@ Identify:
 
 1. **Root decisions:** whether the problem merits action, target outcome, affected cohort, and commitment boundary.
 2. **Viability dependencies:** value evidence, feasibility blocker, scope boundary, timing trigger, and cost of inaction.
-3. **Safety dependencies:** financial invariants, state/contract behaviour, detection, recovery, ownership, and approvals.
+3. **Safety dependencies:** critical customer or business invariants, state/contract behaviour, detection, recovery, ownership, and approvals.
 4. **Derivative decisions:** implementation or rollout choices that depend on earlier answers.
 
 Order questions by:

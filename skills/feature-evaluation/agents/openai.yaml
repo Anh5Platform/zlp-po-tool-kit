@@ -1,4 +1,4 @@
 interface:
   display_name: "Feature Evaluation"
-  short_description: "Assess fintech viability and downstream risk"
-  default_prompt: "Use $feature-evaluation to review this fintech feature before I commit priority, scope, or timeline."
+  short_description: "Assess product viability and downstream risk"
+  default_prompt: "Use $feature-evaluation to review this product feature before I commit priority, scope, or timeline."
