@@ -53,6 +53,28 @@ The toolkit favours a small validated catalogue over a broad catalogue of untest
 
 ### Available
 
+#### analyze-product-data
+
+Provides one governed entry point from a PO or PM question to a
+decision-ready analysis. It selects among metric diagnosis, measurement
+design, and leadership readout; clarifies business definitions; decomposes
+the problem; and orchestrates the toolkit's catalogue, DataHub, Jupyter,
+privacy, validation, and reasoning skills without duplicating their
+authority.
+
+Data-backed work is bound to an exact human-approved query hash from source
+selection through execution and delivery. The skill blocks PII,
+individual-scoped analysis, unclassified fields, incomplete results, missing
+provenance, and partial CSV exports. A KPI framework can finish without a
+query when no baseline is requested.
+
+Example:
+
+> Use $analyze-product-data to diagnose why weekly completion changed.
+> Confirm the metric and grain, find governed sources, show me the exact
+> aggregate query before execution, and return only validated drivers,
+> caveats, and recommended next actions.
+
 #### jupyter-skill
 
 Turns a product data question into a bounded, read-only Jupyter analysis with
