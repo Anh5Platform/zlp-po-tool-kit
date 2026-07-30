@@ -172,6 +172,19 @@ offline local Figma Bridge that resolves an approved Prototype Kit, creates
 option boards without detaching instances, and keeps component gaps and
 approval decisions explicit.
 
+#### ops-doc-builder
+
+Turns a Confluence PRD into operator-ready operational documentation (an SOP/runbook) and
+a launch-announcement email draft, cross-checking business rules against an engineering
+wiki and capturing annotated UAT/sandbox screenshots through the agent's browser
+automation. Three modes — `create`, `update`, `verify` — let a later PRD change or release
+regenerate only the affected sections instead of the whole document, tracked through a
+manifest attached to the published page. A companion scan script flags stale review dates,
+PRD version drift, resolved bug tickets still listed as known issues, and unanswered
+operator comments, without editing anything itself. Enforces a strict plain-language style
+gate (no emoji, no untranslated jargon) checked by an automated text validator before
+publication.
+
 ## Repository structure
 
 ```text
