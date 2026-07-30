@@ -83,6 +83,10 @@ Builds a governed, reusable DataHub knowledge base and turns product questions i
 
 Prepares initiatives and proposals for leadership discussion as an evidence-based alternative to slides. It pressure-tests assumptions, compares credible alternatives, and recommends whether to proceed, run validation, or defer.
 
+#### feature-evaluation
+
+Reviews a proposed fintech or payments feature before prioritisation or a scope and timeline commitment. It assesses viability separately from downstream Payment Core, operations, stakeholder, and compliance risks; blocks unsupported verdicts and P1 findings; and supports Quick review, one-question-at-a-time Stress test, document export, and Confluence publication.
+
 #### onboard-personal-memory
 
 Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and can prepare an opt-in local setup plan for approved Jira or Confluence tooling without storing credentials.
