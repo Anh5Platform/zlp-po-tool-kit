@@ -14,10 +14,11 @@ Follow these rules:
 
 1. Detect the user's operating system and available Python command.
 2. Run read-only preflight checks before changing the machine.
-3. Ask only for the server URL, site name, PAT name, approved image name, and
-   optional image archive path.
-4. Never ask the user to paste a PAT secret into chat. Let the user enter it
-   directly into the helper's hidden terminal prompt.
+3. Ask only for a non-identifying local profile label, server URL, site name,
+   approved image name, and optional image archive path.
+4. Never ask the user to paste a PAT name or secret into chat. Let the user
+   enter the PAT name and hidden secret directly into the helper's local
+   prompts.
 5. Never print, inspect, summarise, upload, or commit the generated credential
    file.
 6. Never install unapproved packages, pull an unapproved Docker image, use
@@ -142,26 +143,30 @@ keep using the skill directly from this repository.
 ## Step 4: configure credentials locally
 
 Use the environment-specific values supplied by the user or approved profile.
-The PAT name is not the PAT secret.
+When distributing the setup to several people, give each person a
+non-identifying `LOCAL_PROFILE` on their own device. The helper then separates
+credential file, container name, loopback port, and MCP client name. Profiles
+are convenient isolation for one trusted OS user, not a multi-user security
+boundary. A shared device, remote endpoint, or production service requires
+OAuth or another approved control.
 
 ```text
 [PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "configure",
  "--server", TABLEAU_SERVER, "--site", SITE_NAME,
- "--pat-name", PAT_NAME, "--local-single-user"]
+ "--profile", LOCAL_PROFILE, "--local-single-user"]
 ```
 
-The helper prompts the user for the PAT secret without echo and stores it
-outside the repository. The AI must not read the resulting file. On a shared
-Windows device, the user or device administrator must confirm that the file is
-accessible only to that Windows account; POSIX `chmod 600` semantics do not
-apply to Windows ACLs.
+The helper prompts locally for the PAT name and then the PAT secret without
+echo. It stores them outside the repository. The AI must not read the resulting
+file. On a shared Windows device, the user or device administrator must confirm
+that the file is accessible only to that Windows account; POSIX `chmod 600`
+semantics do not apply to Windows ACLs.
 
 For the documented Atlas compatibility profile, use:
 
 ```text
-TABLEAU_SERVER=https://atlas.vng.com.vn
-SITE_NAME=ZLPDataServices
-APPROVED_IMAGE=tableau-mcp:1.12.4-atlas-custom
+[PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "configure",
+ "--atlas", "--profile", LOCAL_PROFILE, "--local-single-user"]
 ```
 
 The bundled archive supports ARM64. On Intel/AMD64 or another architecture,
@@ -183,6 +188,7 @@ To load the bundled archive from the repository root:
 
 ```text
 [PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "deploy",
+ "--profile", LOCAL_PROFILE,
  "--image", "tableau-mcp:1.12.4-atlas-custom",
  "--image-archive",
  "skills/connect-tableau-data/assets/tableau-mcp-1.12.4-atlas-custom.docker.tar"]
@@ -192,6 +198,7 @@ When loading another approved archive:
 
 ```text
 [PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "deploy",
+ "--profile", LOCAL_PROFILE,
  "--image", APPROVED_IMAGE, "--image-archive", ABSOLUTE_ARCHIVE_PATH]
 ```
 
@@ -199,6 +206,7 @@ When the approved image is already loaded:
 
 ```text
 [PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "deploy",
+ "--profile", LOCAL_PROFILE,
  "--image", APPROVED_IMAGE]
 ```
 
@@ -211,7 +219,8 @@ user explicitly confirms replacement.
 Run:
 
 ```text
-[PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "doctor"]
+[PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "doctor",
+ "--profile", LOCAL_PROFILE]
 ```
 
 Required results:
@@ -231,7 +240,7 @@ Generate a credential-free client fragment:
 
 ```text
 [PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py",
- "client-config"]
+ "client-config", "--profile", LOCAL_PROFILE]
 ```
 
 Add the returned server to the current AI client's MCP settings using
@@ -244,7 +253,7 @@ The logical configuration is:
 ```json
 {
   "mcpServers": {
-    "tableau": {
+    "tableau-LOCAL_PROFILE": {
       "type": "http",
       "url": "http://127.0.0.1:3927/tableau-mcp"
     }
@@ -264,13 +273,50 @@ After the client discovers the Tableau MCP tools:
 
 Only then state that setup is complete.
 
+## Step 9: retrieve permitted data
+
+The image exposes:
+
+- `get-view-data` for CSV rendered from one permitted published view, with
+  exact-match `filters` and `maxAgeMinutes`;
+- `export-view-crosstab` for a bounded base64 XLSX, selected by published
+  `viewId` or exact `workbookId` plus `worksheetName`; and
+- `query-datasource` for selected datasource fields when VizQL Data Service and
+  datasource API access are enabled.
+
+Use explicit filters, periods, fields, grain, and row limits. Do not describe a
+view CSV as complete row-level source data.
+
+Tableau links multiple view-filter values positionally, so all filter arrays
+must have the same length. The official REST API exports only the first
+worksheet for a dashboard. Selecting another worksheet requires that worksheet
+to be published/exposed as its own view LUID; a hidden embedded worksheet cannot
+be selected by name.
+
+When the user explicitly requests a local CSV, first resolve the permitted view
+LUID through MCP, then run:
+
+```text
+[PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py",
+ "export-view-data", "--profile", LOCAL_PROFILE,
+ "--view-id", VIEW_LUID,
+ "--output", ABSOLUTE_CSV_PATH_OUTSIDE_ANY_GIT_REPOSITORY,
+ "--max-bytes", APPROVED_BYTE_LIMIT]
+```
+
+The helper signs in with that person's PAT, enforces the byte limit, writes the
+file owner-only where supported, and signs out. The output remains sensitive
+local data and must not be committed.
+
 ## Troubleshooting commands
 
 ```text
-[PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "status"]
+[PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "status",
+ "--profile", LOCAL_PROFILE]
 [PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "logs",
- "--tail", "100"]
-[PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "restart"]
+ "--profile", LOCAL_PROFILE, "--tail", "100"]
+[PYTHON, "skills/connect-tableau-data/scripts/tableau_mcp.py", "restart",
+ "--profile", LOCAL_PROFILE]
 ```
 
 Diagnose `401`, `403`, image compatibility, port conflicts, VPN/network, and

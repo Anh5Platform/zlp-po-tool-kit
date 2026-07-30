@@ -29,6 +29,11 @@ For Intel/AMD64 or another architecture, obtain a matching approved build from
 the organisation-approved maintainer. Do not emulate or silently substitute an
 incompatible image in a shared or production setup.
 
+This custom build adds exact-match filters to `get-view-data` and the
+`export-view-crosstab` tool. Crosstab selection works for published view LUIDs
+or exact published view names. Atlas REST API 3.19 still returns only the first
+worksheet for a dashboard and cannot address a hidden embedded worksheet.
+
 ## Connection values
 
 Use the organisation-approved network or VPN and the following documented
@@ -53,22 +58,28 @@ concurrent clients.
 
 ## Example setup
 
-Run from the skill directory and enter the secret only at the hidden prompt:
+Run from the skill directory on each person's own device. Each person chooses a
+local non-identifying profile label and enters both PAT name and secret only at
+the local prompts:
 
 ```text
 python3 scripts/tableau_mcp.py configure \
-  --server https://atlas.vng.com.vn \
-  --site ZLPDataServices \
-  --pat-name YOUR_PAT_NAME \
+  --atlas \
+  --profile user-a \
   --local-single-user
 
 python3 scripts/tableau_mcp.py deploy \
+  --profile user-a \
   --image tableau-mcp:1.12.4-atlas-custom \
   --image-archive assets/tableau-mcp-1.12.4-atlas-custom.docker.tar
 
-python3 scripts/tableau_mcp.py doctor
-python3 scripts/tableau_mcp.py client-config
+python3 scripts/tableau_mcp.py doctor --profile user-a
+python3 scripts/tableau_mcp.py client-config --profile user-a
 ```
+
+Profiles separate local configuration but are not a security boundary. Do not
+run PAT mode as a service for multiple OS users; shared, remote, or production
+use requires OAuth or another approved control.
 
 Do not commit the generated environment file, PAT, or retrieved data. Keep the
 bundled internal image archive only in this approved private repository.

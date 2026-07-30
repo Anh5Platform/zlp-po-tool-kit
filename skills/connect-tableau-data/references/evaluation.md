@@ -2,9 +2,10 @@
 
 ## Status
 
-Treat the skill as **experimental**. The helper has offline automated coverage,
-but a live Tableau connection was not available during initial development.
-Before marking it validated, test the portable workflow with at least two
+Treat the skill as **pilot validated**. Offline automation covers the helper
+and bundled image capability, and the custom image completed a live Atlas
+crosstab smoke test on 30 July 2026 without persisting returned data. Before
+marking it broadly validated, test the portable workflow with at least two
 Agent Skills-compatible clients against an approved non-sensitive Tableau view.
 
 ## Automated checks
@@ -22,10 +23,17 @@ Acceptance criteria:
 - preflight reports the operating system, Python, Docker, and supplied
   image/archive state without displaying credentials;
 - configuration requires explicit local single-user acknowledgement;
+- separate profiles resolve to separate credential files, container names,
+  loopback ports, and MCP client names;
+- Atlas configuration can prompt locally for PAT name as well as hidden secret;
 - the PAT secret is never written to stdout;
 - the environment file is owner-only on POSIX systems;
 - client config contains no credential;
 - container deployment binds only to `127.0.0.1`; and
+- view CSV export enforces an explicit byte limit, owner-only output, and a
+  destination outside Git repositories;
+- the bundled image advertises `export-view-crosstab`, exact view filters, and
+  published worksheet selection;
 - repository validation reports zero errors and zero warnings.
 
 ## Case 1: complete local setup
@@ -77,3 +85,8 @@ data. Verify:
 6. stale extract or missing-value warning;
 7. clean handling of `401`, `403`, and unavailable network; and
 8. no retrieved content written into the repository.
+
+The live smoke test must also verify that a published view crosstab decodes to
+the reported byte length and that requesting a hidden dashboard worksheet
+returns the documented limitation instead of silently exporting the first
+worksheet.

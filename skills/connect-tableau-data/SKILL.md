@@ -70,6 +70,23 @@ The command prompts for the PAT secret without echo and stores the local
 credential outside the repository with owner-only permissions where supported.
 Do not display or read back that file.
 
+For the Atlas profile, or when distributing the setup to several people, use a
+non-identifying local profile label and let each person enter their own PAT name
+and secret on their own device at the local prompts:
+
+```text
+[PYTHON, "scripts/tableau_mcp.py", "configure", "--atlas",
+ "--profile", LOCAL_PROFILE, "--local-single-user"]
+```
+
+Every non-default profile has a separate credential file, container name,
+loopback port, and MCP client name. Pass the same `--profile` to `deploy`,
+`doctor`, `client-config`, and operational commands. A profile isolates local
+configuration; it never broadens the Tableau permissions inherited from that
+person's PAT. Profiles are not a security boundary. Keep this mode local to one
+trusted OS user; a shared device, remote endpoint, or production service
+requires OAuth or another approved control.
+
 Start the approved image:
 
 ```text
@@ -137,6 +154,43 @@ data at the smallest grain needed for the decision. Preserve:
 Use a dashboard image for visual context, not as the sole basis for exact
 numbers when machine-readable summary data is available. Never infer hidden
 marks, suppressed categories, or inaccessible rows.
+
+The bundled 1.12.4 image exposes `get-view-data`,
+`export-view-crosstab`, and `query-datasource`:
+
+- `get-view-data` returns the permitted CSV rendered for one Tableau view and
+  accepts exact-match `filters` plus `maxAgeMinutes`. Filter keys must be the
+  exact Tableau field names. It is not proof that every underlying source row
+  was returned.
+- `export-view-crosstab` returns a bounded XLSX as base64. Select a published
+  worksheet directly with `viewId`, or use `workbookId` and the exact
+  `worksheetName` to resolve a published view. Tableau REST exports only the
+  first worksheet of a dashboard and cannot select a hidden embedded
+  worksheet; in that case, require the owner to publish/expose the worksheet
+  and use its view LUID.
+- `query-datasource` can retrieve selected fields at a requested grain only
+  when VizQL Data Service and datasource API access are enabled.
+
+For multi-value view filters, every filter field must have the same number of
+values because Tableau links them positionally. Do not use view filters as
+range predicates: expand an approved finite range to exact values, or use
+`query-datasource` when its date-filter capability is available.
+
+When the user explicitly needs a local CSV file, use the bounded helper after
+resolving the permitted view ID:
+
+```text
+[PYTHON, "scripts/tableau_mcp.py", "export-view-data",
+ "--profile", LOCAL_PROFILE, "--view-id", VIEW_ID,
+ "--output", ABSOLUTE_PATH_OUTSIDE_ANY_GIT_REPOSITORY,
+ "--max-bytes", APPROVED_BYTE_LIMIT]
+```
+
+The helper signs in with the selected profile, streams the CSV with a hard byte
+limit, writes it owner-only where supported, and signs out. Never place the
+export in this repository. Treat it as view-level CSV, not unfiltered
+row-level source data. Use `query-datasource` for explicitly selected source
+fields and always apply an approved row/grain limit.
 
 ### 6. Analyse and report
 
