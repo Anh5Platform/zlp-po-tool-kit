@@ -104,6 +104,41 @@ Turns a Product Owner's short, under-specified analysis question into a rigorous
 
 Builds a governed, reusable DataHub knowledge base and turns product questions into evidence-backed data-sourcing plans. It separates stable dataset identity from versioned paths and schemas, applies fact-specific authority, ranks candidate sources with an explainable ambiguity-safe workflow, conditionally enriches business meaning from approved documentation, and prepares bounded validation requests without querying row data. Organisational paths, schemas, standards profiles, and catalog records remain in an approved private repository.
 
+Before using it, prepare the product decision, metric or event definition,
+grain, time range and timezone, known data sources, privacy constraints, an
+approved private catalog root, and an approved standards profile. If the
+catalog or profile is unavailable, ask for a draft discovery plan and expect
+`NOT_READY`; the skill must not invent a dataset or relax governance limits.
+Never paste credentials, cookies, tokens, or private catalog content into a
+public chat or repository. See the
+[complete workflow and boundaries](skills/build-datahub-catalog/SKILL.md).
+
+<details>
+<summary>Example prompts</summary>
+
+> Use $build-datahub-catalog to find the governed sources for [product
+> question] supporting [decision]. The metric or event is [definition], the
+> grain is [grain], the period is [start] to [end] in [timezone], and the
+> output must be [privacy constraint]. Search [approved catalog root] using
+> [approved standards profile]. Rank candidates, disclose ties and rejected
+> sources, pin the relevant snapshots and evidence, and return `READY`,
+> `READY_WITH_GAPS`, or `NOT_READY`. Do not run a row-data query.
+
+> Use $build-datahub-catalog to prepare a discovery plan for [product
+> question]. I do not yet have an approved catalog root or standards profile.
+> Do not guess dataset names, paths, fields, authority, or query limits. State
+> the missing decisions and evidence, propose the minimum safe next steps, and
+> return a non-executable `NOT_READY` draft.
+
+> Use $build-datahub-catalog to assess the proposed join between [source A]
+> and [source B] on [join keys] for [time range and timezone]. Check schema
+> snapshot coverage, casts, cardinality, null and duplicate risks, authority,
+> and privacy controls using [approved catalog root] and [approved standards
+> profile]. If evidence is insufficient, prepare an aggregate-only bounded
+> validation request for an authorised executor; do not request raw samples.
+
+</details>
+
 #### memo
 
 Prepares initiatives and proposals for leadership discussion as an evidence-based alternative to slides. It pressure-tests assumptions, compares credible alternatives, and recommends whether to proceed, run validation, or defer.
