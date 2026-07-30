@@ -193,6 +193,13 @@ option boards without detaching instances, and keeps component gaps and
 approval decisions explicit. Its loopback-only Local Wireframe Intake lets an
 AI client read the PO's explicitly selected Figma frames without a paid seat,
 Figma connector, or manual PDF/PNG export.
+The package also includes a compact, source-sanitized set of universal product
+design principles distilled from multiple approved UXD handoffs. It guides
+composition, interaction, state coverage, and option trade-offs across product
+domains while the Design System remains the sole source of truth for components
+and tokens. The principles shape static wireframes from the first generation
+prompt; interactive prototype wiring starts only after option approval in Stage
+4.
 
 #### ops-doc-builder
 

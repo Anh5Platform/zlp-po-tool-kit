@@ -19,7 +19,8 @@ production.
 
 1. Đọc `references/workflow.md`; với project mới đọc thêm
    `references/onboarding.md`, `references/dependencies.md` và
-   `references/local-wireframe-intake.md`.
+   `references/local-wireframe-intake.md`. Trước khi tạo wireframe prompt, đọc
+   `references/product-design-principles.md`.
 2. Nếu resume, đọc `project.json`, chạy `scripts/validate_project.py`, sau đó chỉ
    tiếp tục stage chưa hoàn thành. Không đọc toàn bộ thư mục project.
 3. Hỏi tối đa ba câu ngắn trong một lượt. Không hỏi lại thông tin đã có.
@@ -49,9 +50,9 @@ evidence và dev handoff.
 | Stage | Việc cần làm | Skill/dependency |
 |---|---|---|
 | 0 | Preflight, chọn Figma mode, project config, kit/library allowlist | Skill này |
-| 1 | Debate idea, UX ticket, wireframe prompt | `zlp-ticket-tool` |
-| 2 | Generate wireframe và state library | Stitch/tool do PO chọn |
-| 3 | PO chỉnh copy, layout, flow; freeze canonical set | Skill này |
+| 1 | Debate idea, UX ticket, principle-aware wireframe prompt | `zlp-ticket-tool` |
+| 2 | Generate static wireframe và state library | Stitch/tool do PO chọn |
+| 3 | PO chỉnh copy, layout, flow; freeze static canonical set | Skill này |
 | 3.5 | Audit, component mapping, options, approval | `references/design-optioning.md` |
 | 4 | Native Figma build, prototype và QA | `references/figma-production.md` |
 | 5 | Handoff package và pilot retrospective | Skill này |
@@ -90,6 +91,11 @@ Chỉ nạp artifact của stage hiện tại:
 - Không coi wireframe AI hoặc `DESIGN.md` là design-system compliant.
 - Không bắt đầu Step 4 khi `04-option-decision-log.md` chưa khóa option cho các
   screen trong batch.
+- Stage 1–3.5 chỉ mô tả interaction intent bằng state family, annotation,
+  user-flow arrow hoặc `07-interaction-graph.md`. Không tạo prototype link,
+  flow starting point, overlay wiring hoặc interaction trong Figma/Stitch.
+- Chỉ Stage 4 được nối và kiểm thử interactive prototype sau khi option đã
+  `APPROVED`.
 - Không cho phép một cảnh báo biến mất giữa các stage; chuyển nó vào
   `06-warning-log.md` cho tới khi có owner và decision.
 - Không upload library dump, internal asset hoặc credential.
@@ -98,15 +104,20 @@ Chỉ nạp artifact của stage hiện tại:
 
 ## Stage-specific rules
 
-- Stage 1: gọi `zlp-ticket-tool`; lưu `01-product-brief.md` và
-  `02-wireframe-prompt.md`.
-- Stage 2–3: dùng ID `S01`..., đặt state family cạnh nhau; chỉ freeze sau khi PO
-  duyệt copy, hierarchy, order và state coverage.
+- Stage 1: gọi `zlp-ticket-tool`; áp dụng universal principles liên quan vào
+  prompt rồi lưu `01-product-brief.md` và `02-wireframe-prompt.md`.
+- Stage 2–3: dùng ID `S01`..., tạo static frames, đặt state family cạnh nhau;
+  chỉ freeze sau khi PO duyệt copy, hierarchy, order, interaction intent và
+  state coverage. Không nối prototype.
 - Nếu không có Figma connector, dùng Local Wireframe Intake. Không dừng ở
   Figma URL và không yêu cầu export PDF/PNG khi Intake đang `READY`.
 - UXD references: distill composition, hierarchy, interaction và content
   treatment để PO duyệt. Link không đọc được thì dùng page
   `00 — UXD REFERENCES — READ ONLY`.
+- Từ wireframe prompt tới Step 3.5, dùng principle ID làm universal baseline;
+  không nạp lại các source Figma đã dùng để distill.
+- UXD reference riêng của PO dùng để diễn giải baseline trong product context,
+  không tạo thêm hệ principle song song.
 
 ## Figma mode
 
@@ -122,7 +133,7 @@ Chỉ nạp artifact của stage hiện tại:
 
 Step 3.5 đọc và thực hiện `references/design-optioning.md`, gồm render option
 boards. Sau approval mới đọc `references/figma-production.md` để promote,
-prototype và QA. Không gộp hai pass.
+prototype và QA. Step 3.5 không nối prototype; không gộp hai pass.
 
 ## Stage 5
 
