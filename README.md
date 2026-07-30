@@ -87,6 +87,15 @@ Prepares initiatives and proposals for leadership discussion as an evidence-base
 
 Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and can prepare an opt-in local setup plan for approved Jira or Confluence tooling without storing credentials.
 
+#### zlp-uiux-workflow
+
+Guides a ZaloPay PO/PM from an idea or frozen wireframe through Design System
+mapping, multiple reviewable UI options, canonical Figma screens, prototype
+wiring, QA, and dev handoff. Its experimental free-account path includes an
+offline local Figma Bridge that resolves an approved Prototype Kit, creates
+option boards without detaching instances, and keeps component gaps and
+approval decisions explicit.
+
 ## Repository structure
 
 ```text

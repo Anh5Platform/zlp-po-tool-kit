@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZaloPay PO UIUX Bridge</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 19px;
+        line-height: 26px;
+      }
+
+      h2 {
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      p {
+        line-height: 19px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .spread {
+        justify-content: space-between;
+      }
+
+      .card {
+        padding: 12px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 8px;
+        background: var(--figma-color-bg-secondary);
+      }
+
+      .muted {
+        color: var(--figma-color-text-secondary);
+      }
+
+      .badge {
+        display: inline-flex;
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: var(--figma-color-bg-brand-tertiary);
+        color: var(--figma-color-text-brand);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .step {
+        padding: 8px;
+        border-radius: 6px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text-secondary);
+        font-size: 11px;
+        line-height: 15px;
+      }
+
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 260px;
+        padding: 10px;
+        resize: vertical;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 6px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: 12px/18px ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      button,
+      .file-label {
+        min-height: 32px;
+        padding: 7px 12px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 6px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+        font: 600 12px Arial, sans-serif;
+        cursor: pointer;
+      }
+
+      button.primary {
+        border-color: var(--figma-color-bg-brand);
+        background: var(--figma-color-bg-brand);
+        color: var(--figma-color-text-onbrand);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      input[type="file"] {
+        display: none;
+      }
+
+      pre {
+        max-height: 170px;
+        margin: 0;
+        padding: 10px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        border-radius: 6px;
+        background: var(--figma-color-bg);
+        font: 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .ok {
+        color: var(--figma-color-text-success);
+      }
+
+      .error {
+        color: var(--figma-color-text-danger);
+      }
+
+      details summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stack">
+      <header class="stack">
+        <div class="row spread">
+          <h1>ZaloPay PO UIUX Bridge</h1>
+          <span class="badge">Free · Local · Strict</span>
+        </div>
+        <p class="muted">
+          Agent tạo screen options bằng component/style local. PO chỉ review,
+          kéo cả option frame hoặc promote option đã chọn.
+        </p>
+        <div class="steps">
+          <div class="step"><strong>1.</strong> Scan 1 lần<br />lưu catalog JSON</div>
+          <div class="step"><strong>2.</strong> Apply spec<br />tạo option board</div>
+          <div class="step"><strong>3.</strong> Promote<br />wire prototype</div>
+        </div>
+      </header>
+
+      <section class="card stack">
+        <div class="row spread">
+          <h2>PO Prototype Kit trong file này</h2>
+          <button id="refresh" type="button">Refresh</button>
+        </div>
+        <div id="environment" class="muted">Đang đọc cache môi trường…</div>
+        <div class="row">
+          <button id="scan" type="button">Scan / Refresh PO Kit</button>
+          <button id="copy-catalog" type="button" disabled>Copy catalog</button>
+          <button id="download-catalog" type="button" disabled>
+            Download catalog
+          </button>
+        </div>
+        <div id="scan-status" class="muted">
+          Chưa chạy scan trong phiên này.
+        </div>
+      </section>
+
+      <details open>
+        <summary>Option-spec JSON từ agent</summary>
+        <div class="stack" style="margin-top: 10px">
+          <div class="row">
+            <label class="file-label" for="file">Mở JSON</label>
+            <input id="file" type="file" accept="application/json,.json" />
+            <button id="validate" type="button">Validate</button>
+            <button id="apply" class="primary" type="button" disabled>
+              Create option board
+            </button>
+          </div>
+          <textarea id="spec" spellcheck="false"></textarea>
+        </div>
+      </details>
+
+      <section class="card stack">
+        <div class="row spread">
+          <h2>Canonical selection</h2>
+          <div class="row">
+            <button id="promote" type="button">Promote selected option</button>
+            <button id="wire-prototype" type="button">Wire prototype</button>
+          </div>
+        </div>
+        <p class="muted">
+          Chọn đúng một top-level option frame do Bridge tạo. Plugin clone nguyên
+          frame — vẫn giữ local component instances — vào section
+          <strong>✅ CANONICAL SCREENS</strong>.
+        </p>
+      </section>
+
+      <section class="card stack">
+        <h2>Kết quả</h2>
+        <pre id="log" class="muted">Chưa chạy.</pre>
+      </section>
+
+      <div class="row spread">
+        <span class="muted">Không gọi mạng · không detach · không tạo component</span>
+        <button id="close" type="button">Đóng</button>
+      </div>
+    </main>
+
+    <script>
+      const environment = document.getElementById("environment");
+      const specInput = document.getElementById("spec");
+      const log = document.getElementById("log");
+      const applyButton = document.getElementById("apply");
+      const scanButton = document.getElementById("scan");
+      const refreshButton = document.getElementById("refresh");
+      const scanStatus = document.getElementById("scan-status");
+      const copyCatalogButton = document.getElementById("copy-catalog");
+      const downloadCatalogButton = document.getElementById("download-catalog");
+      let lastValidatedText = "";
+      let currentCatalog = null;
+
+      function post(type, payload = {}) {
+        parent.postMessage({ pluginMessage: { type, ...payload } }, "*");
+      }
+
+      function parseSpec() {
+        try {
+          return JSON.parse(specInput.value);
+        } catch (error) {
+          throw new Error(`JSON không hợp lệ: ${error.message}`);
+        }
+      }
+
+      function setLog(value, kind = "muted") {
+        log.textContent =
+          typeof value === "string" ? value : JSON.stringify(value, null, 2);
+        log.className = kind;
+      }
+
+      function invalidate() {
+        applyButton.disabled = true;
+        lastValidatedText = "";
+      }
+
+      function safeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function starterSpec(kitVersion = "UNSTAMPED") {
+        return {
+          version: 2,
+          project: "Tên project",
+          kitVersion,
+          screenGroups: [
+            {
+              screenId: "S01",
+              screenName: "Tên màn hình",
+              options: [
+                {
+                  optionId: "A",
+                  direction: "Wireframe faithful",
+                  width: 390,
+                  height: 844,
+                  backgroundStyle: "Tên paint style từ catalog",
+                  children: []
+                },
+                {
+                  optionId: "B",
+                  direction: "Alternative DS composition",
+                  width: 390,
+                  height: 844,
+                  backgroundStyle: "Tên paint style từ catalog",
+                  children: []
+                }
+              ]
+            }
+          ],
+          prototype: []
+        };
+      }
+
+      specInput.value = JSON.stringify(starterSpec(), null, 2);
+      specInput.addEventListener("input", invalidate);
+
+      refreshButton.onclick = () => post("environment");
+      scanButton.onclick = () => {
+        scanButton.disabled = true;
+        refreshButton.disabled = true;
+        scanStatus.textContent =
+          "Đang full scan PO Kit… Không bấm lại. File lớn có thể mất vài phút.";
+        setLog(
+          "Đang scan toàn bộ local kit. File lớn có thể mất thời gian; thao tác này chỉ cần chạy lại khi kit thay đổi."
+        );
+        post("scan-catalog");
+      };
+      document.getElementById("close").onclick = () => post("close");
+      document.getElementById("promote").onclick = () => {
+        setLog("Đang promote option đã chọn…");
+        post("promote");
+      };
+      document.getElementById("wire-prototype").onclick = () => {
+        try {
+          setLog("Đang validate canonical frames và wire prototype…");
+          post("wire-prototype", { spec: parseSpec() });
+        } catch (error) {
+          setLog(error.message, "error");
+        }
+      };
+
+      document.getElementById("validate").onclick = () => {
+        try {
+          setLog("Đang validate toàn bộ dependencies…");
+          post("validate", { spec: parseSpec() });
+        } catch (error) {
+          setLog(error.message, "error");
+        }
+      };
+
+      applyButton.onclick = () => {
+        try {
+          if (specInput.value !== lastValidatedText) {
+            throw new Error("Spec đã thay đổi sau lần Validate gần nhất.");
+          }
+          applyButton.disabled = true;
+          setLog("Đang tạo option board…");
+          post("apply", { spec: parseSpec() });
+        } catch (error) {
+          setLog(error.message, "error");
+        }
+      };
+
+      document.getElementById("file").addEventListener("change", event => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          specInput.value = String(reader.result);
+          invalidate();
+          setLog(`Đã mở ${file.name}. Hãy Validate trước khi apply.`);
+        };
+        reader.onerror = () => setLog("Không đọc được file JSON.", "error");
+        reader.readAsText(file);
+      });
+
+      copyCatalogButton.onclick = async () => {
+        if (!currentCatalog) return;
+        const text = JSON.stringify(currentCatalog, null, 2);
+        try {
+          await navigator.clipboard.writeText(text);
+          setLog("Đã copy component catalog. Paste vào Codex/Claude Code.", "ok");
+        } catch (error) {
+          setLog(
+            "Figma không cấp clipboard permission. Dùng Download catalog.",
+            "error"
+          );
+        }
+      };
+
+      downloadCatalogButton.onclick = () => {
+        if (!currentCatalog) return;
+        const blob = new Blob([JSON.stringify(currentCatalog, null, 2)], {
+          type: "application/json"
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "zlp-po-kit-component-catalog.json";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        setLog("Đã download component catalog.", "ok");
+      };
+
+      onmessage = event => {
+        const message = event.data.pluginMessage;
+        if (!message) return;
+
+        if (message.type === "environment-result") {
+          const data = message.payload;
+          const selection = data.selection.length
+            ? data.selection
+                .map(
+                  node =>
+                    `${safeHtml(node.name)} (${safeHtml(node.type)}` +
+                    `${node.role ? `, ${safeHtml(node.role)}` : ""})`
+                )
+                .join(", ")
+            : "Không có selection";
+          environment.innerHTML = [
+            `<div><strong>Page:</strong> ${safeHtml(data.page.name)}</div>`,
+            `<div><strong>Kit version:</strong> ${safeHtml(data.kitVersion)}</div>`,
+            `<div><strong>Catalog cache:</strong> ${safeHtml(data.cacheStatus)}` +
+              `${data.cacheGeneratedAt ? ` · ${safeHtml(data.cacheGeneratedAt)}` : ""}</div>`,
+            data.cacheStatus === "READY"
+              ? `<div><strong>Cached assets:</strong> ${data.counts.componentSets} sets · ` +
+                `${data.counts.standaloneComponents} components · ` +
+                `${data.counts.textStyles} text styles · ` +
+                `${data.counts.paintStyles} paint styles</div>`
+              : `<div>Chưa scan. Chỉ lần đầu hoặc sau khi kit thay đổi mới cần full scan.</div>`,
+            `<div><strong>Selection:</strong> ${selection}</div>`
+          ].join("");
+          if (data.cacheStatus === "READY" && !currentCatalog) {
+            post("load-cached-catalog");
+          }
+          if (data.cacheStatus === "READY") {
+            scanStatus.textContent =
+              "Cache READY. Chỉ scan lại khi PO Kit thay đổi.";
+          } else if (!scanButton.disabled) {
+            scanStatus.textContent =
+              "Chưa có cache. Bấm Scan / Refresh PO Kit đúng một lần.";
+          }
+          if (
+            specInput.value.includes('"kitVersion": "UNSTAMPED"') &&
+            data.kitVersion !== "UNSTAMPED"
+          ) {
+            const current = parseSpec();
+            current.kitVersion = data.kitVersion;
+            specInput.value = JSON.stringify(current, null, 2);
+            invalidate();
+          }
+        }
+
+        if (message.type === "catalog-result") {
+          currentCatalog = message.payload;
+          scanButton.disabled = false;
+          refreshButton.disabled = false;
+          scanStatus.textContent =
+            `Scan hoàn tất trong ${currentCatalog.metrics.scanDurationMs} ms. ` +
+            "Cache READY.";
+          copyCatalogButton.disabled = false;
+          downloadCatalogButton.disabled = false;
+          setLog(
+            {
+              status: "CATALOG_READY",
+              kitVersion: currentCatalog.kitVersion,
+              componentSets: currentCatalog.componentSets.length,
+              components: currentCatalog.components.length,
+              textStyles: currentCatalog.textStyles.length,
+              paintStyles: currentCatalog.paintStyles.length,
+              scanDurationMs: currentCatalog.metrics.scanDurationMs,
+              approxCatalogTokens: currentCatalog.metrics.approxTokens,
+              ambiguousComponents: currentCatalog.metrics.ambiguousComponents,
+              ambiguousTextStyles: currentCatalog.metrics.ambiguousTextStyles,
+              ambiguousPaintStyles: currentCatalog.metrics.ambiguousPaintStyles,
+              next:
+                "Download catalog một lần. Các lượt sau agent query file local; không paste toàn bộ JSON vào chat."
+            },
+            "ok"
+          );
+          post("environment");
+        }
+
+        if (message.type === "cached-catalog-result") {
+          currentCatalog = message.payload;
+          copyCatalogButton.disabled = false;
+          downloadCatalogButton.disabled = false;
+          setLog(
+            {
+              status: "CACHED_CATALOG_READY",
+              generatedAt: currentCatalog.generatedAt,
+              approxCatalogTokens: currentCatalog.metrics.approxTokens,
+              next:
+                "Dùng catalog đã lưu; chỉ Rescan nếu PO Kit vừa thay đổi."
+            },
+            "ok"
+          );
+        }
+
+        if (message.type === "validate-result") {
+          lastValidatedText = specInput.value;
+          applyButton.disabled = false;
+          setLog({ status: "VALID", ...message.payload }, "ok");
+        }
+
+        if (message.type === "apply-result") {
+          invalidate();
+          setLog(
+            {
+              status: "OPTION_BOARD_CREATED",
+              sections: message.payload.sections,
+              warnings: message.payload.warnings,
+              next:
+                "Review options. Chọn một option frame rồi Promote, hoặc kéo cả frame."
+            },
+            "ok"
+          );
+          post("environment");
+        }
+
+        if (message.type === "promote-result") {
+          setLog(
+            {
+              status: "PROMOTED",
+              canonicalFrame: message.payload,
+              next: "Review canonical screen; chưa cần detach hay sửa master component."
+            },
+            "ok"
+          );
+          post("environment");
+        }
+
+        if (message.type === "prototype-result") {
+          setLog(
+            {
+              status: "PROTOTYPE_WIRED",
+              ...message.payload,
+              next:
+                "Entry frame đã được select. Trong Prototype panel, đặt nó làm flow starting point rồi chạy preview QA."
+            },
+            "ok"
+          );
+          post("environment");
+        }
+
+        if (message.type === "error") {
+          scanButton.disabled = false;
+          refreshButton.disabled = false;
+          scanStatus.textContent =
+            `Lỗi: ${message.payload.message}`;
+          invalidate();
+          setLog(
+            {
+              status: "ERROR",
+              message: message.payload.message,
+              details: message.payload.details || undefined
+            },
+            "error"
+          );
+        }
+      };
+
+      post("environment");
+    </script>
+  </body>
+</html>
