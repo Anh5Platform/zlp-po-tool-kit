@@ -75,6 +75,10 @@ After cloning, ask the AI client to follow [Tableau MCP portable setup](TABLEAU_
 
 Turns a Product Owner's short, under-specified analysis question into a rigorous, MECE-structured, fully-verified interactive HTML analysis. It classifies the problem, batch-clarifies every definition with the PO before running, decomposes the question into a MECE tree, maps each leaf to data sources, and enforces a verification checklist so every number traces back to a query. It is a reasoning workflow only—the actual data connection and query execution are delegated to a separate connector skill. It ships generic catalogue and behaviour-map templates that each team replaces with its own private paths and event IDs.
 
+#### build-datahub-catalog
+
+Builds a governed, reusable DataHub knowledge base and turns product questions into evidence-backed data-sourcing plans. It separates stable dataset identity from versioned paths and schemas, applies fact-specific authority, ranks candidate sources with an explainable ambiguity-safe workflow, conditionally enriches business meaning from approved documentation, and prepares bounded validation requests without querying row data. Organisational paths, schemas, standards profiles, and catalog records remain in an approved private repository.
+
 #### memo
 
 Prepares initiatives and proposals for leadership discussion as an evidence-based alternative to slides. It pressure-tests assumptions, compares credible alternatives, and recommends whether to proceed, run validation, or defer.
