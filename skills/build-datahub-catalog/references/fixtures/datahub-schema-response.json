@@ -1,0 +1,22 @@
+{
+  "data": {
+    "dataset": {
+      "urn": "urn:li:dataset:(urn:li:dataPlatform:hdfs,example.transactions,PROD)",
+      "properties": {
+        "name": "Fictional transactions",
+        "description": "Sanitised metadata fixture with no organisational data."
+      },
+      "schemaMetadata": {
+        "version": 1,
+        "fields": [
+          {
+            "fieldPath": "transaction_id",
+            "type": "com.linkedin.schema.StringType",
+            "nativeDataType": "string",
+            "description": "Stable fictional identifier."
+          }
+        ]
+      }
+    }
+  }
+}
