@@ -93,6 +93,11 @@ unclassified field is a hard block and cannot be overridden.
 
 ### 3. Preflight the environment
 
+When invoked by `datahub-explorer`, require its handoff validator to return `PASS`. Confirm the
+human-approved query hash matches the preview, handoff, query plan, and selected adapter. Do not
+rebuild the query from the original prose or change a source, field, filter, join, partition,
+aggregation, limit, or delivery mode after approval.
+
 Confirm:
 
 - a compatible execution profile;
@@ -170,9 +175,14 @@ When a limit is exceeded, report:
 Do not create a partial file. See
 [export guidance](references/export-guidance.md).
 
-### 8. Deliver with provenance
+### 8. Deliver in chat or by CSV
 
-After a valid CSV exists, run:
+For a user-approved `chat` delivery, return only a small, complete, validated population-level
+aggregate or scalar. Include source, partitions, grain, timezone, validation status, query hash,
+and limitations. Never return raw source rows or a partial aggregate. If the result exceeds the
+approved chat-row limit, require a newly confirmed CSV delivery plan.
+
+For CSV delivery, continue only after a valid CSV exists and run:
 
 ```bash
 python3 scripts/build_delivery_manifest.py \
@@ -186,7 +196,7 @@ Return:
 - source, partitions, grain, and timezone;
 - result row and column counts;
 - validation status and warnings;
-- CSV path or download method;
+- delivery mode and CSV path or download method when a file exists;
 - limitations and unresolved questions.
 
 Do not include credentials, row samples, private connector configuration, or
