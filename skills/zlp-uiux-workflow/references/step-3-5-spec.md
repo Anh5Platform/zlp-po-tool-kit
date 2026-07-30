@@ -13,7 +13,8 @@
 ## 1. Required inputs
 
 - Canonical screen/state list.
-- Source wireframe or structured export.
+- Source wireframe read through official Figma connector or Local Intake.
+  Structured PDF/PNG export is fallback only when both paths are unavailable.
 - Target Figma file.
 - Component, icon và illustration library allowlist.
 - Locked copy/business rules.

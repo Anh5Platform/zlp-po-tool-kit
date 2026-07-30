@@ -90,7 +90,9 @@ mapping, multiple reviewable UI options, canonical Figma screens, prototype
 wiring, QA, and dev handoff. Its experimental free-account path includes an
 offline local Figma Bridge that resolves an approved Prototype Kit, creates
 option boards without detaching instances, and keeps component gaps and
-approval decisions explicit.
+approval decisions explicit. Its loopback-only Local Wireframe Intake lets an
+AI client read the PO's explicitly selected Figma frames without a paid seat,
+Figma connector, or manual PDF/PNG export.
 
 ## Repository structure
 

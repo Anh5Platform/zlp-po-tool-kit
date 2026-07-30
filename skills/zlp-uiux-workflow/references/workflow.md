@@ -15,7 +15,7 @@
 | 0 Onboarding | Project/domain/tool context | `project.json`, preflight | Dependencies và allowlist rõ |
 | 1 Idea | Idea, user, evidence | Product brief, UX ticket, wireframe prompt | Problem/scope rõ |
 | 2 Wireframe | Approved prompt | Screens + state library | Flow có thể review |
-| 3 Freeze | Edited wireframes | Canonical screen set | PO khóa copy/layout/flow |
+| 3 Freeze | Edited wireframes via connector/Local Intake | Canonical screen set | PO khóa copy/layout/flow |
 | 3.5 Optioning | Canonical set + kit catalog | Inventory, mapping, Bridge-rendered options, decision log | Option được chọn |
 | 4 Production | Approved option frames | Canonical promotion, prototype, QA | Compliance pass |
 | 5 Handoff | Final prototype | Dev-ready package, retrospective | Owner nhận handoff |
@@ -54,6 +54,10 @@ Agent cập nhật file hiện có, không tạo các tên `final-2`, `latest` h
 - Option exploration và option-frame generation kết thúc trước Step 4.
 - Trong `free-local-kit`, PO không ráp component; Bridge tạo option UI và PO chỉ
   chọn/kéo nguyên option.
+- Figma connector và Local Intake là hai đường đọc tương đương ở Stage 3/3.5.
+  PDF/PNG thủ công chỉ là fallback cuối, không phải onboarding mặc định.
+- Local Intake chỉ đọc selection mà PO chủ động sync. Nếu snapshot cũ, kiểm tra
+  `source.syncedAt` và yêu cầu sync lại trước khi audit.
 
 ## 4. Approval gates
 

@@ -81,7 +81,7 @@
 
       .steps {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 6px;
       }
 
@@ -172,11 +172,31 @@
           kéo cả option frame hoặc promote option đã chọn.
         </p>
         <div class="steps">
-          <div class="step"><strong>1.</strong> Scan 1 lần<br />lưu catalog JSON</div>
-          <div class="step"><strong>2.</strong> Apply spec<br />tạo option board</div>
-          <div class="step"><strong>3.</strong> Promote<br />wire prototype</div>
+          <div class="step"><strong>1.</strong> Sync wireframe<br />agent đọc local</div>
+          <div class="step"><strong>2.</strong> Scan kit 1 lần<br />lưu catalog</div>
+          <div class="step"><strong>3.</strong> Apply spec<br />tạo options</div>
+          <div class="step"><strong>4.</strong> Promote<br />prototype</div>
         </div>
       </header>
+
+      <section class="card stack">
+        <div class="row spread">
+          <h2>Local Wireframe Intake</h2>
+          <button id="intake-status" type="button">Check connection</button>
+        </div>
+        <p class="muted">
+          Chọn screen frames hoặc một section chứa screens, rồi sync đúng
+          selection sang agent. Snapshot chỉ giữ trong RAM trên máy này.
+        </p>
+        <div class="row">
+          <button id="sync-wireframes" class="primary" type="button">
+            Sync selected wireframes to agent
+          </button>
+        </div>
+        <div id="intake-result" class="muted">
+          Chưa kiểm tra Local Intake tại 127.0.0.1:3847.
+        </div>
+      </section>
 
       <section class="card stack">
         <div class="row spread">
@@ -232,7 +252,7 @@
       </section>
 
       <div class="row spread">
-        <span class="muted">Không gọi mạng · không detach · không tạo component</span>
+        <span class="muted">Chỉ loopback 127.0.0.1 · không detach · không upload cloud</span>
         <button id="close" type="button">Đóng</button>
       </div>
     </main>
@@ -247,6 +267,10 @@
       const scanStatus = document.getElementById("scan-status");
       const copyCatalogButton = document.getElementById("copy-catalog");
       const downloadCatalogButton = document.getElementById("download-catalog");
+      const intakeResult = document.getElementById("intake-result");
+      const intakeStatusButton = document.getElementById("intake-status");
+      const syncWireframesButton = document.getElementById("sync-wireframes");
+      const INTAKE_URL = "http://127.0.0.1:3847";
       let lastValidatedText = "";
       let currentCatalog = null;
 
@@ -271,6 +295,44 @@
       function invalidate() {
         applyButton.disabled = true;
         lastValidatedText = "";
+      }
+
+      function bytesToBase64(bytes) {
+        const array =
+          bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+        const chunkSize = 0x8000;
+        let binary = "";
+        for (let index = 0; index < array.length; index += chunkSize) {
+          binary += String.fromCharCode(
+            ...array.subarray(index, index + chunkSize)
+          );
+        }
+        return btoa(binary);
+      }
+
+      async function checkIntake() {
+        intakeStatusButton.disabled = true;
+        try {
+          const response = await fetch(`${INTAKE_URL}/status`, {
+            method: "GET",
+            cache: "no-store"
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          intakeResult.textContent =
+            data.status === "READY"
+              ? `Connected · snapshot READY · ${data.screenCount} screens`
+              : "Connected · chưa có snapshot. Chọn wireframe rồi bấm Sync.";
+          intakeResult.className = "ok";
+          return true;
+        } catch (error) {
+          intakeResult.textContent =
+            "Chưa kết nối Local Intake. Chạy setup MCP, restart agent rồi thử lại.";
+          intakeResult.className = "error";
+          return false;
+        } finally {
+          intakeStatusButton.disabled = false;
+        }
       }
 
       function safeHtml(value) {
@@ -318,6 +380,14 @@
       specInput.addEventListener("input", invalidate);
 
       refreshButton.onclick = () => post("environment");
+      intakeStatusButton.onclick = checkIntake;
+      syncWireframesButton.onclick = async () => {
+        if (!(await checkIntake())) return;
+        syncWireframesButton.disabled = true;
+        intakeResult.textContent = "Đang đọc selection và render previews…";
+        intakeResult.className = "muted";
+        post("export-wireframe-selection");
+      };
       scanButton.onclick = () => {
         scanButton.disabled = true;
         refreshButton.disabled = true;
@@ -483,6 +553,59 @@
           post("environment");
         }
 
+        if (message.type === "wireframe-export-result") {
+          void (async () => {
+            try {
+              const payload = message.payload;
+              const snapshot = {
+                version: payload.version,
+                source: payload.source,
+                screens: payload.screens.map(screen => ({
+                  screenId: screen.screenId,
+                  nodeId: screen.nodeId,
+                  name: screen.name,
+                  width: screen.width,
+                  height: screen.height,
+                  nodeCount: screen.nodeCount,
+                  textCount: screen.textCount,
+                  truncated: screen.truncated,
+                  outline: screen.outline,
+                  previewPngBase64: bytesToBase64(screen.previewBytes)
+                }))
+              };
+              const response = await fetch(`${INTAKE_URL}/snapshot`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(snapshot)
+              });
+              const result = await response.json();
+              if (!response.ok) {
+                throw new Error(result.message || `HTTP ${response.status}`);
+              }
+              intakeResult.textContent =
+                `Synced ${result.screenCount} screens · ` +
+                `${result.source.pageName} · agent có thể đọc ngay.`;
+              intakeResult.className = "ok";
+              setLog(
+                {
+                  status: "WIREFRAME_SYNCED",
+                  screenCount: result.screenCount,
+                  source: result.source,
+                  next:
+                    "Quay lại agent và yêu cầu tiếp tục Stage 3/3.5. Không cần export PDF/PNG."
+                },
+                "ok"
+              );
+            } catch (error) {
+              intakeResult.textContent = `Sync thất bại: ${error.message}`;
+              intakeResult.className = "error";
+              setLog(error.message, "error");
+            } finally {
+              syncWireframesButton.disabled = false;
+            }
+          })();
+        }
+
         if (message.type === "cached-catalog-result") {
           currentCatalog = message.payload;
           copyCatalogButton.disabled = false;
@@ -548,6 +671,7 @@
         if (message.type === "error") {
           scanButton.disabled = false;
           refreshButton.disabled = false;
+          syncWireframesButton.disabled = false;
           scanStatus.textContent =
             `Lỗi: ${message.payload.message}`;
           invalidate();
@@ -563,6 +687,7 @@
       };
 
       post("environment");
+      void checkIntake();
     </script>
   </body>
 </html>
