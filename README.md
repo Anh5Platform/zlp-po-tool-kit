@@ -44,12 +44,14 @@ If the host is unreachable, request access using the
 To install from this repository:
 
 ```bash
-codex plugin marketplace add anhnguyen765/zlp-po-tool-kit
+codex plugin marketplace add anhnguyen765/zlp-po-tool-kit \
+  --ref contribute/analyze-product-data
 codex plugin add zalopay-data-analytics@zlp-po-tool-kit
 ```
 
 Start a new Codex session after installation so the four bundled skills and
-two MCP servers are loaded.
+two MCP servers are loaded. After this branch is merged, omit `--ref` to use
+the repository's default branch.
 
 The repo marketplace is a team distribution catalog, not a submission to the
 public OpenAI Plugins Directory.
