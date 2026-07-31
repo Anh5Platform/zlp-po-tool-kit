@@ -5,10 +5,13 @@
 
 ## Locked content and rules
 
-## Product principles inferred from UXD references
+## Universal principles review
 
-Agent lists only principles evidenced by supplied links. PO confirms/corrects
-the summary; no per-link taxonomy is required.
+| Principle ID | Applied screens/states | Deviation and reason | Status |
+|---|---|---|---|
+
+UXD references help interpret the universal principles in product context; they
+do not create a parallel principle set.
 
 ## Removed/merged screens
 
@@ -17,3 +20,4 @@ the summary; no per-link taxonomy is required.
 - PO:
 - Date:
 - Notes:
+- Prototype wiring: `NOT STARTED — STAGE 4 ONLY`
