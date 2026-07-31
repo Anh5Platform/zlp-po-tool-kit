@@ -1,4 +1,4 @@
 interface:
   display_name: "Start Product AI Onboarding"
   short_description: "Set up AI context and integrations safely"
-  default_prompt: "Use $onboard-personal-memory to set up portable AI context and an optional safe Jira or Confluence integration plan."
+  default_prompt: "Use $onboard-personal-memory to set up portable AI context and an optional safe ZaloPay integration plan for Jira, Confluence, Tableau, Jupyter, or PME."

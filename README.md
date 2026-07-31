@@ -204,7 +204,7 @@ Reviews a proposed product feature, including fintech features, before prioritis
 
 #### onboard-personal-memory
 
-Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and can prepare an opt-in local setup plan for approved Jira or Confluence tooling without storing credentials.
+Start here if you are new to the toolkit. It introduces safe AI-assisted product work, captures only durable collaboration preferences, creates portable context for any compatible AI agent, and can prepare an opt-in local setup plan for approved Jira, Confluence, Tableau, Jupyter, or PME tooling without storing credentials.
 
 #### po-prototype-pipeline
 

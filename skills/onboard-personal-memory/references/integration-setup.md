@@ -18,6 +18,44 @@ If compatible tooling already exists, reuse it rather than copying its binaries 
 
 If no tooling exists, provide a setup plan. Do not silently clone a Git repository or install a dependency.
 
+## Credential inventory
+
+Before a user creates a token, create a non-secret inventory for every selected service:
+
+| Service | Intended job | Required configuration names | Credential acquisition | Configuration target | Minimum validation |
+|---|---|---|---|---|---|
+| Jira | Read a named issue or bounded JQL query | `JIRA_URL`, `JIRA_API_TOKEN`; optionally `JIRA_EMAIL` or `JIRA_USERNAME` | User creates their own personal access token in the approved Jira profile flow | Repository-root Git-ignored `.env`, or an explicit environment file passed to the CLI | Retrieve one permitted issue or a bounded query |
+| Confluence | Search or retrieve a named page | `CONFLUENCE_URL`, `CONFLUENCE_API_TOKEN`; optionally `CONFLUENCE_EMAIL` or `CONFLUENCE_USERNAME` | User creates their own API key in the approved Confluence personal-settings flow | Repository-root Git-ignored `.env`, or an explicit environment file passed to the CLI | Search a narrow permitted term or retrieve one permitted page |
+| Tableau | Discover permitted Tableau views and metadata | Tableau server, site, `PAT name`, `PAT secret` | User creates their own personal access token in the approved Tableau account-settings flow | The protected per-user Tableau profile created by the Tableau setup helper; never a repository file | Run the helper's `doctor`, then one permitted metadata discovery call |
+| Jupyter | Run approved Jupyter-based analysis tooling | `JUPYTERHUB_TOKEN` | User creates a personal API token through the approved JupyterHub token flow | Protected environment of the Codex/MCP process that launches the Jupyter connector | Connector readiness check with no broad data retrieval |
+| PME | Use the approved data-platform bridge | `PME_TOKEN` | User requests a token through the designated internal data-platform support path | Protected environment of the Codex/MCP process that launches the PME bridge | Bridge readiness check; never return the token |
+
+Record the status of each row as `ready`, `needs local configuration`, or `blocked`. Record neither token values nor private URLs in the portable profile, ticket, Git history, or chat transcript.
+
+## ZaloPay token acquisition guidance
+
+When an approved ZaloPay integration is selected, guide the user to obtain their own credential locally:
+
+1. **Jira:** in the user's profile, open the Personal Access Tokens area and create a token with the minimum read access required.
+2. **Confluence:** in the user's personal settings, open the API-key configuration and add a key with the minimum read access required.
+3. **Tableau:** in the user's account settings, create a Personal Access Token. The user chooses a non-identifying PAT name and copies the secret directly into the local helper prompt; the secret may be shown only once.
+4. **Jupyter:** use the organisation-approved JupyterHub token page to request a new personal API token with the scopes required by the connector.
+5. **PME:** request a personal token from the designated internal data-platform support path; do not use a colleague's token.
+
+The exact hostnames, UI labels, access policies, token expiry, and support contacts are organisation configuration. Obtain them from the current approved ZaloPay documentation or the user's authorised local configuration; do not hardcode them into a portable skill.
+
+## Local configuration contract
+
+If the organisation provides a single user-private global `.env`, it may be the source of secret values only when the approved local launcher explicitly loads it into the relevant process. It must be Git-ignored, restricted to the current user, and never opened or echoed by an agent.
+
+Do not assume a single `.env` is read by every component:
+
+- The repository's Atlassian CLI loads the current repository's `.env` or an explicitly selected `--env-file`.
+- The Jupyter and PME connectors require their variables in the protected environment of the process that starts the MCP servers.
+- The Tableau setup helper prompts locally and writes a protected, per-user profile outside the repository.
+
+Use the service-specific target in the inventory. If a team-maintained global environment file is expected to populate all of these locations, first verify its path, permissions, loader, and process inheritance with the approved local tooling. Do not copy a secret between stores or change a connector's configuration contract without that verification.
+
 ## Jira and Confluence configuration
 
 Configure credentials directly in the user's local secret manager or Git-ignored environment file. Common variables for compatible tooling are:

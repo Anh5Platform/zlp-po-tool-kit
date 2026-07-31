@@ -6,7 +6,7 @@ license: MIT
 
 # Onboard a New User and Create Portable AI Context
 
-Help a new user start product work with AI safely and effectively. Produce one portable working-context profile that every toolkit skill can use; optionally prepare a safe local-integration setup plan for approved tools such as Jira or Confluence. Create an agent-specific adaptation only when the user asks for one.
+Help a new user start product work with AI safely and effectively. Produce one portable working-context profile that every toolkit skill can use; optionally prepare a safe local-integration setup plan for approved tools such as Jira, Confluence, Tableau, or data-analysis tooling. Create an agent-specific adaptation only when the user asks for one.
 
 ## First-run experience
 
@@ -70,10 +70,11 @@ Read [the integration setup guide](references/integration-setup.md) only when th
 Use this flow:
 
 1. Confirm the integration, intended job, and whether read-only access is sufficient. Ask before installing software, cloning a repository, configuring a connector, or making a network request.
-2. Inspect user-approved local tooling or documentation before proposing commands. Do not copy precompiled binaries or vendor tool source into a skill without an explicit dependency and maintenance decision.
-3. Tell the user to create or update credentials directly in a local secret store or a Git-ignored environment file. Never request, display, log, commit, or retain the secret value.
-4. Configure the minimum required access scope. Prefer a read-only validation call that does not retrieve broad or sensitive content; redact identifiers from any shared output.
-5. Record only the integration's readiness, approved tool path, and next non-secret action in the onboarding output. If setup cannot proceed safely, provide a plan and leave the profile usable without the integration.
+2. Build a credential inventory for the selected services: intended job, non-secret variable names, token-acquisition route, minimum scope, approved local configuration target, and smallest safe readiness check. For the supported ZaloPay services, use the integration setup guide rather than inventing a configuration contract.
+3. Inspect user-approved local tooling or documentation before proposing commands. Do not copy precompiled binaries or vendor tool source into a skill without an explicit dependency and maintenance decision.
+4. Tell the user to create or update credentials directly in the approved local secret store or Git-ignored environment file. Never request, display, log, commit, or retain a secret value. Do not assume that a global `.env` is loaded by every connector: use the configuration target required by that connector.
+5. Configure the minimum required access scope. Prefer a read-only validation call that does not retrieve broad or sensitive content; redact identifiers from any shared output.
+6. Record only the integration's readiness, approved tool path, and next non-secret action in the onboarding output. If setup cannot proceed safely, provide a plan and leave the profile usable without the integration.
 
 ## Create the outputs
 
