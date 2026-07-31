@@ -63,6 +63,17 @@ Treat the following as `Do not store` unless the user clearly authorises otherwi
 
 Treat integration endpoints, account emails, project keys, spaces, and search results as contextual unless the user explicitly approves their reuse. They are not portable memory.
 
+## Memory quality gate
+
+Keep a statement in portable memory only when all of these are true:
+
+1. It will change how the agent helps the user across multiple future tasks.
+2. It is likely to remain true for at least one quarter, or the user explicitly asks to retain it.
+3. The user confirmed it or it is a direct, unambiguous preference.
+4. It can be written without confidential project details, personal data, credentials, or private endpoints.
+
+Otherwise, put it in the task context or classify it as `Ask first` or `Do not store`. Consolidate duplicates, preserve the user's exact preference when sources conflict, and add a `Last confirmed` date to every reusable profile. Recommend a refresh after a role, product, tooling, or collaboration-style change, or at least once per quarter.
+
 ## Optional integration setup
 
 Read [the integration setup guide](references/integration-setup.md) only when the user asks to connect or configure a service.
@@ -88,6 +99,8 @@ Read [the memory template](references/memory-template.md). Return these sections
 6. **Optional adaptations:** create an `AGENTS.md`, ChatGPT custom-instructions version, Claude project instructions, or another requested adaptation only after the portable version is approved.
 
 Keep the portable profile concise and behavioural. Use directives that change how an agent works, such as “State assumptions and evidence gaps”, not biography or praise.
+
+When a user wants to maintain reusable files outside an AI client, follow `docs/USER-CONTEXT-AND-MEMORY.md`. Keep the user's `MEMORY.md` and task-specific `CONTEXT.md` private; do not create or commit either file inside this repository.
 
 ## Handoff to other toolkit skills
 

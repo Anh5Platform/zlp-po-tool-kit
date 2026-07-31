@@ -2,10 +2,23 @@
 
 Use this template when drafting portable AI memory. Omit empty sections and keep the final version concise.
 
+## Memory and context are different
+
+| Store | Use for | Examples | Review cadence |
+|---|---|---|---|
+| `MEMORY.md` or AI memory | Durable preferences and stable working context that change future agent behaviour | preferred language, evidence standard, recurring responsibilities, communication style, privacy boundaries | At least quarterly or after a role/tooling change |
+| `CONTEXT.md` or the current prompt | Time-bounded details needed for one decision or initiative | ticket, product change, deadline, stakeholders, current metrics, source links, acceptance criteria | Every new task; archive or discard when finished |
+
+Never turn a task context into memory merely because it is useful today.
+
 ## Portable Markdown
 
 ```markdown
 # Portable AI Working Context
+
+## Profile Maintenance
+- Last confirmed: [YYYY-MM-DD]
+- Refresh when: [role, product, tooling, or collaboration preference changes]
 
 ## Use and Boundaries
 - This profile contains durable collaboration preferences, not confidential project information.
@@ -55,6 +68,33 @@ Use this template when drafting portable AI memory. Omit empty sections and keep
 - Ask first before ...
 - Treat as contextual, not durable ...
 - Never include API keys, tokens, credentials, private endpoints, or account details.
+```
+
+## Task Context Card
+
+Use this with a new task; do not append it to portable memory.
+
+```markdown
+# Current Task Context
+
+## Decision and outcome
+- Decision needed:
+- Desired outcome:
+- Deadline or decision window:
+
+## Scope
+- Users or teams affected:
+- In scope:
+- Out of scope:
+
+## Evidence available
+- Sources, links, or artefacts:
+- Known facts:
+- Assumptions and unknowns:
+
+## Constraints and next action
+- Risks, dependencies, or approvals:
+- What the AI should produce:
 ```
 
 ## First-Run Summary
@@ -143,4 +183,7 @@ Boundaries:
 - Can another toolkit skill receive only the relevant sections?
 - Are technical preferences separated from role and collaboration preferences?
 - Are "ask first" and "do not store" boundaries explicit?
+- Does it pass the memory quality gate: durable, behaviour-changing, user-confirmed, and safe to reuse?
+- Are task-specific names, dates, metrics, links, and decisions kept in a context card instead?
+- Is there a `Last confirmed` date and a clear refresh trigger?
 - Could this fit into a smaller memory field if needed?
