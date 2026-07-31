@@ -22,7 +22,7 @@ Bring a real decision or task next. The skills are designed to surface evidence 
 | [`po-prototype-pipeline`](skills/po-prototype-pipeline/SKILL.md) | Turn a feature idea into a designer-ready interactive prototype package. |
 | [`zlp-uiux-workflow`](skills/zlp-uiux-workflow/SKILL.md) | Guide PO/PM work from idea or wireframe through UI review, prototype, and development hand-off. |
 | [`ops-doc-builder`](skills/ops-doc-builder/SKILL.md) | Create, update, or verify operator-ready SOPs, runbooks, and launch communications. |
-| [`fetch-atlassian-data`](skills/fetch-atlassian-data/SKILL.md) | Retrieve scoped, read-only Jira and Confluence evidence. |
+| [`fetch-atlassian-data`](skills/fetch-atlassian-data/SKILL.md) | Analyse Jira velocity and tickets, then synthesise Confluence technical documentation using bundled Go tooling. |
 | [`connect-tableau-data`](skills/connect-tableau-data/SKILL.md) | Set up and use a local, read-only Tableau MCP connection. |
 | [`zalopay-data-analytics`](skills/zalopay-data-analytics/SKILL.md) | Orchestrate governed product-data analysis from question to validated decision support. |
 | [`data-processing-helper`](skills/data-processing-helper/SKILL.md) | Define metrics, reasoning, formulas, and validation plans for analysis. |

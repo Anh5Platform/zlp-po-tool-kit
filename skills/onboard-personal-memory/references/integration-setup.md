@@ -50,7 +50,7 @@ If the organisation provides a single user-private global `.env`, it may be the 
 
 Do not assume a single `.env` is read by every component:
 
-- The repository's Atlassian CLI loads the current repository's `.env` or an explicitly selected `--env-file`.
+- The repository's Atlassian Go tooling searches upward from its current directory for the nearest `.env`.
 - The Jupyter and PME connectors require their variables in the protected environment of the process that starts the MCP servers.
 - The Tableau setup helper prompts locally and writes a protected, per-user profile outside the repository.
 

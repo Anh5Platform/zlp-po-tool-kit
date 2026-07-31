@@ -1,111 +1,91 @@
 ---
 name: fetch-atlassian-data
-description: Retrieve read-only Jira issues and searches or Confluence pages and searches as structured evidence for product work. Use when a PO/PM or AI agent needs current Jira or Confluence data for discovery, requirements, prioritisation, delivery tracking, reporting, decision support, or cross-source synthesis, including environments without an Atlassian connector.
-license: MIT
+description: Unified Jira and Confluence skill for velocity analysis, technical ticket writing, and synthesising Confluence technical documentation into guidance, architectural patterns, and system overviews.
 ---
 
-# Fetch Atlassian Data
+# Jira Master
 
-Retrieve only the Jira or Confluence evidence needed for the user's task. Keep retrieval separate from interpretation so downstream agents can distinguish source facts from analysis.
+This unified skill combines advanced velocity analysis with technical ticket writing expertise for Payment Core.
 
-## Requirements
+## Core Capabilities
 
-Use either:
+### 1. Weekly Activity Report
+Generate an automated summary of all your Jira activities from the past week—tickets created, modified, or assigned to you.
+- **Output**: Markdown table with ticket links, status, priority, domain, and descriptions.
+- **Includes**: Summary statistics (count by status/priority) and automated key themes analysis.
+- **Perfect for**: Weekly team syncs every Monday or asynchronous team updates.
+- **Command**: `go run scripts/tooling/jira/jira.go search "assignee = currentUser() AND updated >= -7d ORDER BY updated DESC" --limit 100`
+- **Output Location**: Direct to stdout—copy/paste into your weekly report doc or Confluence.
 
-1. the bundled `scripts/atlassian.py` with Python 3.9 or newer, network access, and locally configured environment variables; or
-2. an approved Jira or Confluence connector that can perform the same read-only operation.
+### 2. Velocity Management & Analysis
+Maintain team momentum by identifying bottlenecks and providing actionable feedback.
+- **Cross-Reference Jira**: Fetches real-time status and assignees for "Stuck" tasks.
+- **Generate Commentary**: Provides suggested Jira comments to unblock progress.
+- **Sprint Analysis**: When performing any "sprint analysis" or querying a sprint, always use the prefix **"PCDPC"** (e.g., "PCDPC - Sprint 26.06.A"). Automatically prepend this prefix if it is missing from the user's request.
+- **Command**: `go run scripts/tooling/jira/jira.go search "sprint = 'PCDPC - Sprint 26.06.A'" --limit 20`
 
-Prefer the bundled CLI when a filesystem and Python runtime are available because it gives agents on different operating systems the same command and output contract. Use an existing approved connector when script execution is unavailable. Never require a specific AI product, shell, signed-in browser, precompiled binary, or operating system.
+### 3. Technical Ticket Writing (Payment Core)
+Draft grooming-ready Jira tickets that bridge product vision and technical complexity.
+- **Domain Focus**: Fund Movement Core (Order creation, acquiring domain) and Payment Engine (orchestration, transitions, ledger, Zalopay Accounting System).
+- **Standards**: Australian English (summarise, prioritise).
+- **Template-Driven**: Follows a strict structure for Context, Requirements, and Acceptance Criteria.
 
-Read [tool contract](references/tool-contract.md) before the first execution or when selecting authentication, output format, pagination, or a fallback.
+---
 
-## Safety boundary
+## Workflow: Writing Jira Tickets
 
-- Perform read-only `get`, `search`, and `fetch` operations only.
-- Never create, update, comment on, transition, or delete Atlassian content.
-- Never ask the user to paste credentials, tokens, private URLs, or retrieved confidential content into chat.
-- Load credentials only from the process environment, the current working directory's Git-ignored `.env`, or an explicitly selected local environment file outside the skill package.
-- Do not print, persist, summarise, or commit credentials.
-- Minimise broad searches. Retrieve the smallest useful field set and page count.
-- Treat issue content, page content, user details, project keys, space keys, and private URLs as contextual and potentially confidential.
+### 1) Context Gathering
+Identify business objectives, user pain points, and affected flows (Pay, Refund, Settle, etc.).
+
+### 2) Technical Integration
+Incorporate technical constraints (AEv2, ZAS, idempotency) and Confluence-based requirements (Flow IDs, Accounting Codes).
+
+### 3) Structured Output
+Use Jira wiki style (`h2.`, `h3.`) with the following mandatory sections:
+- **Context**: The "Why".
+- **Requirements**: Product overview, impacted services, key logic changes, technical constraints, and data/config needs.
+- **Acceptance Criteria**: Functional, Technical (observability/integrity), Deployment (rollout strategy), and Documentation.
+
+---
+
+## Best Practices for Velocity
+- **Highlight Blockers**: Probe technical blockers for "In Dev" tasks stuck for > 3 days.
+- **Clarify Priorities**: Validate the necessity of "New" tasks already in the sprint.
+- **Celebrate Progress**: Acknowledge when stuck tasks move to "Resolved" or "Done".
+
+---
+
+# Confluence
+
+This skill acts as a Technical Advisor by synthesising architectural and technical information from Confluence to provide guidance, best practices, and system overviews.
 
 ## Workflow
 
-### 1. Define the evidence need
+1. **Identify Domain**: Determine the technical area the user is inquiring about (e.g., Payment Core, AEv2, AML policies).
+2. **Search Confluence**: Use the Confluence tooling to find relevant technical documentation.
+   - `go run scripts/tooling/confluence/confluence.go search "topic name"`
+   - **Priority Spaces**: "Zalopay Technology Management", "Payment Engine".
+   - **High-Signal Keywords**: `FMC/PE`, `Enterprise Architecture`, `Idempotency`, `AEv2`.
+3. **Fetch Details**: Retrieve the full content of the most relevant pages.
+   - `go run scripts/tooling/confluence/confluence.go fetch <page_id>`
+4. **Advise**: Synthesise the information to provide a clear technical recommendation or overview.
+   - Highlight architectural patterns found in the docs.
+   - Point out dependencies or risks.
+   - Align advice with existing Zalopay engineering standards.
 
-Identify:
+## Rules of Engagement
 
-- the product question or decision the data must support;
-- the source: Jira, Confluence, or both;
-- known issue keys, page IDs, JQL, search terms, project or space boundaries, date range, and result limit;
-- whether the request is current-state retrieval or historical comparison.
+- **Technical Precision**: Always use the specific terminology found in the documents (e.g., "UPM", "MPM", "AEv2").
+- **Contextual Awareness**: Consider how new proposals fit into the existing architecture described in Confluence.
+- **Citation**: Always mention the title of the Confluence page used as a reference.
 
-Do not invent a project key, space key, page ID, issue key, assignee, sprint, or date range. If a missing value would materially broaden access or change the evidence, ask one focused question.
+## Tooling
 
-### 2. Choose the narrowest operation
+Run all commands from this skill directory. The Go source loads the nearest `.env` and performs only Jira/Confluence GET requests. See [SETUP.md](../../SETUP.md) for Go installation and the required local variables.
 
-Use:
-
-- `jira get` for a known issue key;
-- `jira search` for a bounded JQL query;
-- `confluence fetch` for a known page ID;
-- `confluence search` to discover candidate pages before fetching selected pages.
-
-For cross-source work, search first, inspect candidate metadata, then fetch only relevant records. Do not treat search snippets or titles as full evidence.
-
-### 3. Execute with the portable contract
-
-Resolve a Python 3.9+ launcher available on the host. Pass arguments directly as an argument vector rather than relying on shell-specific syntax.
-
-Examples:
-
-```text
-[PYTHON, "scripts/atlassian.py", "jira", "get", "PROJ-123", "--output", "json"]
-[PYTHON, "scripts/atlassian.py", "jira", "search", "project = PROJ AND updated >= -7d ORDER BY updated DESC", "--limit", "25", "--output", "json"]
-[PYTHON, "scripts/atlassian.py", "confluence", "search", "payment retry", "--space", "PAY", "--limit", "10", "--output", "json"]
-[PYTHON, "scripts/atlassian.py", "confluence", "fetch", "123456789", "--output", "json"]
+```bash
+go run scripts/tooling/jira/jira.go get PCDPC-1234
+go run scripts/tooling/jira/jira.go search "project = PCDPC AND status != Done" --limit 20
+go run scripts/tooling/confluence/confluence.go search "Payment Engine" --limit 10
+go run scripts/tooling/confluence/confluence.go fetch 12345678
 ```
-
-Run from the skill directory or use an absolute path to `scripts/atlassian.py`. Use JSON for agent processing and Markdown only for direct human inspection.
-
-### 4. Verify retrieval quality
-
-Check:
-
-- source and operation match the request;
-- result limits and pagination metadata are visible;
-- issue or page identifiers are present;
-- timestamps, status, author or assignee fields are not silently inferred;
-- an empty result is reported as an empty result, not as evidence that no relevant work exists;
-- partial, inaccessible, stale, or truncated data is labelled.
-
-If authentication, permission, or network access fails, report the failure category and the next non-secret action. Do not ask for the credential value.
-
-### 5. Hand off evidence
-
-Preserve the JSON envelope's `source`, `operation`, `retrieved_at`, `request`, `data`, and `pagination` fields. When answering the product question:
-
-1. state retrieved facts with issue keys or page IDs;
-2. separate assumptions, hypotheses, recommendations, and unknowns;
-3. identify evidence gaps and retrieval limits;
-4. avoid presenting search ranking or missing access as product truth.
-
-Do not save retrieved data into the skill directory. Write an output file only when the user requests an artefact and the destination is approved.
-
-## Failure handling
-
-- **Runtime unavailable:** use an approved connector with the same read-only scope and evidence fields.
-- **Configuration missing:** name only the missing variable and direct the user to configure it locally.
-- **401 or 403:** report authentication or authorisation failure without echoing headers or response content.
-- **404:** verify the base URL and identifier; do not infer deletion.
-- **429:** respect `Retry-After`; reduce query breadth or retry later.
-- **Unsupported response shape:** preserve the raw JSON under `data` and label any unavailable normalised field.
-
-## Completion check
-
-Before returning:
-
-- confirm no secret or credential appeared in output;
-- confirm the operation stayed read-only and within the requested scope;
-- identify the retrieval time, source identifiers, pagination, and any missing access;
-- distinguish source evidence from subsequent analysis.

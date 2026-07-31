@@ -13,23 +13,25 @@ The `fetch-atlassian-data` skill can read:
 
 The integration is read-only. It does not create, edit, comment on, transition, or delete Atlassian content.
 
-## 1. Check the runtime
+## 1. Install Go and check the runtime
 
-Install Python 3.9 or newer and confirm that one of these commands works:
+The bundled Jira and Confluence tooling is Go source. Install Go 1.16 or newer, then confirm that `go` is available.
 
 ### macOS or Linux
 
 ```bash
-python3 --version
+brew install go
+go version
 ```
 
 ### Windows PowerShell
 
 ```powershell
-py -3 --version
+winget install GoLang.Go
+go version
 ```
 
-The bundled CLI uses only the Python standard library. No package installation is required.
+If Homebrew or winget is unavailable, install Go from [go.dev/dl](https://go.dev/dl), reopen the terminal, then run `go version`. The tooling uses only the Go standard library; no additional Go packages are required.
 
 ## 2. Create the local environment file
 
@@ -71,8 +73,6 @@ JIRA_URL
 JIRA_API_TOKEN
 ```
 
-For Jira Cloud, also set `JIRA_EMAIL`. If an on-premise deployment requires a username, set `JIRA_USERNAME` instead.
-
 Use the Jira site root for `JIRA_URL`.
 
 ### Confluence
@@ -81,55 +81,46 @@ Set:
 
 ```text
 CONFLUENCE_URL
+CONFLUENCE_EMAIL
 CONFLUENCE_API_TOKEN
 ```
-
-For Confluence Cloud, also set `CONFLUENCE_EMAIL`. If an on-premise deployment requires a username, set `CONFLUENCE_USERNAME` instead.
 
 A Confluence Cloud root commonly includes `/wiki`; verify the actual site URL instead of assuming it.
 
 ### Authentication behaviour
 
-- The tool uses HTTP Basic authentication when a service-specific email or username and token are configured.
-- The tool uses Bearer authentication when only that service's token is configured.
+- Jira uses a Bearer token from `JIRA_API_TOKEN`.
+- Confluence uses HTTP Basic authentication from `CONFLUENCE_EMAIL` and `CONFLUENCE_API_TOKEN`.
+- The source tooling is copied as-is from `pm-skills`; it does not support alternate username or Bearer authentication for Confluence.
 - Jira and Confluence tokens are always separate. There is no shared `ATLASSIAN_API_TOKEN` fallback.
-- Leave the corresponding email and username blank when a Data Center deployment uses Bearer personal-access-token authentication.
 
 Use the minimum read-only permissions required by the organisation. Credential creation, scope and expiry policies vary by Atlassian deployment; follow the organisation's approved process.
 
 ## 4. Test the configuration
 
-Run commands from the repository root. The CLI automatically loads only `./.env` from the current working directory. Process environment variables take precedence.
+Run commands from the repository root. The tooling searches upward from the current directory for `.env`; process environment variables take precedence.
 
 Replace the example issue key, JQL, search term and page ID with small, non-sensitive test targets that the account may access.
 
 ### macOS or Linux
 
 ```bash
-python3 skills/fetch-atlassian-data/scripts/atlassian.py jira get PROJ-123 --output markdown
-python3 skills/fetch-atlassian-data/scripts/atlassian.py jira search "project = PROJ ORDER BY updated DESC" --limit 3 --output markdown
-python3 skills/fetch-atlassian-data/scripts/atlassian.py confluence search "test page" --limit 3 --output markdown
-python3 skills/fetch-atlassian-data/scripts/atlassian.py confluence fetch 123456789 --output markdown
+go run skills/fetch-atlassian-data/scripts/tooling/jira/jira.go get PROJ-123
+go run skills/fetch-atlassian-data/scripts/tooling/jira/jira.go search "project = PROJ ORDER BY updated DESC" --limit 3
+go run skills/fetch-atlassian-data/scripts/tooling/confluence/confluence.go search "test page" --limit 3
+go run skills/fetch-atlassian-data/scripts/tooling/confluence/confluence.go fetch 123456789
 ```
 
 ### Windows PowerShell
 
 ```powershell
-py -3 skills/fetch-atlassian-data/scripts/atlassian.py jira get PROJ-123 --output markdown
-py -3 skills/fetch-atlassian-data/scripts/atlassian.py jira search "project = PROJ ORDER BY updated DESC" --limit 3 --output markdown
-py -3 skills/fetch-atlassian-data/scripts/atlassian.py confluence search "test page" --limit 3 --output markdown
-py -3 skills/fetch-atlassian-data/scripts/atlassian.py confluence fetch 123456789 --output markdown
+go run skills/fetch-atlassian-data/scripts/tooling/jira/jira.go get PROJ-123
+go run skills/fetch-atlassian-data/scripts/tooling/jira/jira.go search "project = PROJ ORDER BY updated DESC" --limit 3
+go run skills/fetch-atlassian-data/scripts/tooling/confluence/confluence.go search "test page" --limit 3
+go run skills/fetch-atlassian-data/scripts/tooling/confluence/confluence.go fetch 123456789
 ```
 
-Use `--output json` for AI-agent processing.
-
-When running outside the repository root, pass the local file explicitly:
-
-```text
-[PYTHON, PATH_TO_SCRIPT, OPERATION_ARGUMENTS, "--env-file", "PATH_TO_REPOSITORY/.env"]
-```
-
-Pass arguments as an argument vector when an agent or automation framework supports it. This avoids operating-system-specific shell quoting.
+When running outside the repository root, run from a descendant of the repository so the tooling can locate its `.env` file.
 
 ## 5. Use it with an AI agent
 
@@ -148,7 +139,7 @@ The agent should retrieve only the requested evidence. Do not grant broad projec
 Confirm that:
 
 - the file is named exactly `.env`;
-- the command is running from the repository root, or `--env-file` points to it;
+- the command is running from the repository root or any descendant directory;
 - required variable names are present;
 - values are not only whitespace.
 
