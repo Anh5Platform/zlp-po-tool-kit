@@ -1,0 +1,36 @@
+{
+  "name": "zalopay-data-analytics",
+  "version": "0.1.0",
+  "description": "Governed ZaloPay analytics with DataHub planning and Jupyter execution.",
+  "author": {
+    "name": "anhnguyen765",
+    "url": "https://github.com/anhnguyen765"
+  },
+  "repository": "https://github.com/anhnguyen765/zlp-po-tool-kit",
+  "license": "MIT",
+  "keywords": [
+    "zalopay",
+    "datahub",
+    "jupyter",
+    "analytics",
+    "analyze-product-data"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "ZaloPay Data Analytics",
+    "shortDescription": "Governed analytics with DataHub and Jupyter",
+    "longDescription": "Turn product questions into approved, source-backed ZaloPay analysis through DataHub catalog planning and Jupyter MCP execution.",
+    "developerName": "anhnguyen765",
+    "category": "Data",
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Diagnose why a product metric changed.",
+      "Design a KPI and validation framework.",
+      "Explore DataHub and preview an exact query."
+    ]
+  }
+}

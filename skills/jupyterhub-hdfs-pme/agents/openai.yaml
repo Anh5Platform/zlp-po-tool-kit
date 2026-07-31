@@ -1,4 +1,0 @@
-interface:
-  display_name: "JupyterHub HDFS PME"
-  short_description: "Run approved Spark and PME queries safely"
-  default_prompt: "Use $jupyterhub-hdfs-pme only after $datahub-explorer and $jupyter-skill approve my exact query preview; guide credential onboarding if needed, execute the approved Spark query, and return validated chat or CSV results."

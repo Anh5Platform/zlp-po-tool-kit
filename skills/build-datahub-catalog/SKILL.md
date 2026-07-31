@@ -1,6 +1,6 @@
 ---
 name: build-datahub-catalog
-description: Build and maintain a governed DataHub metadata catalog, discover candidate datasets for a product question, and produce an evidence-backed sourcing or bounded-validation plan. Use when a PO, PM, or data analyst needs to find data paths, inspect schemas, assess joins and temporal semantics, enrich technical metadata with approved documentation, handle missing DataHub coverage, or capture reviewed source knowledge for reuse.
+description: Build and maintain a domain-neutral governed DataHub metadata catalog and produce evidence-backed source candidates for datahub-explorer. Use when a PO, PM, or analyst needs dataset identity, paths, schemas, partitions, encryption, event semantics, field classifications, joins, freshness, authority, or an optional domain pack. This skill never queries row data or creates an executable query preview.
 license: MIT
 ---
 
@@ -10,8 +10,9 @@ Turn a product question into a reviewable data-sourcing plan. Search approved kn
 discover metadata only when needed, and keep technical facts, business claims, evidence, and
 governance state separate.
 
-This skill does not calculate business metrics or directly query row data. It may produce a
-bounded validation request for an authorised executor after approval.
+This skill does not calculate business metrics, query row data, create samples, call Jupyter, or
+produce an executable query preview. `datahub-explorer` owns query previews and sampling policy;
+`zalopay-data-analytics` owns execution.
 
 ## Requirements and boundaries
 
@@ -19,20 +20,22 @@ Obtain:
 
 - the product question, decision, audience, metric or event, grain, time range, and timezone;
 - the business domain and known dataset names, paths, fields, or owners;
-- PII constraints, intended execution environment, and approved standards profile; and
-- an approved catalog root when knowledge should be searched or saved.
+- PII constraints and intended processing purpose;
+- an approved catalog root only when knowledge should be persisted; and
+- an optional standards profile or domain pack when organisational policy or semantics require it.
 
-Treat the catalog root and organisational standards profile as separate from this public skill.
-The package contains only generic workflow, validators, and sanitised fixtures. If either is
-missing, return a draft or `NOT_READY`; do not invent authority or query limits.
+Treat catalog roots, standards profiles, and domain packs as data outside the domain-neutral core.
+Do not require them for a read-only live DataHub lookup when an approved authenticated discovery
+surface already supplies the required metadata. Require them before persisting or accepting
+reusable organisational truth. Never invent authority, business meaning, or query limits.
 
 Never request a password, cookie, session value, API key, or token in chat. Never inspect browser
 cookies or persist authentication material. Never publish private paths, schemas, source locators,
 business semantics, or internal URLs in this toolkit.
 
-Read [catalog model](references/catalog-model.md), [authority and enrichment](references/authority-and-enrichment.md),
-and [analysis-plan template](references/analysis-plan-template.md) before creating records or a
-handoff. Validate the external profile:
+Read [catalog model](references/catalog-model.md) and
+[authority and enrichment](references/authority-and-enrichment.md) before creating records or a
+handoff. Validate an external profile when one is supplied:
 
 ```bash
 python3 scripts/validate_profile.py <standards-profile>
@@ -153,16 +156,21 @@ python3 scripts/validate_plan.py <plan.yaml> \
 `READY` requires accepted, fresh, Active records. `READY_WITH_GAPS` must name both allowed
 validation checks and blocked claims. `NOT_READY` is not executable.
 
-### 7. Request bounded validation only when necessary
+### 7. Hand source candidates to DataHub Explorer
 
-Do not execute queries in this skill. A `ValidationRequest` may be handed to an authorised
-executor only after approval and only within profile limits:
+Return only catalog facts and evidence needed to construct a preview:
 
-- allowed checks are value domain and join coverage/cardinality/null/duplicate behaviour;
-- aggregate-only output, explicit partitions/time window, query-spec hash, and privacy controls;
-- no row samples and no use of query output to define schema, business meaning, or a metric.
+- Dataset, technical snapshot, and schema snapshot IDs;
+- path, partition style, encryption, freshness, and lifecycle;
+- selected fields with classification evidence;
+- event semantics and time semantics;
+- relationship IDs, join keys, casts, and cardinality evidence;
+- unresolved conflicts and gaps; and
+- processing-policy metadata such as whether sampling or local materialisation requires additional
+  authorisation.
 
-If the profile lacks limits or a request exceeds them, return `NOT_READY`.
+Do not choose query operations, row limits, delivery mode, or sampling rows. `datahub-explorer`
+binds those choices into the exact preview.
 
 ### 8. Capture reusable learning without self-modifying
 
@@ -191,19 +199,20 @@ Never auto-push, auto-merge, auto-accept, or modify this skill from a prior anal
 
 - **Catalog lookup:** ranked candidates, breakdown, ambiguity, evidence gaps, rejected candidates.
 - **Discovery plan:** exact metadata searches and authenticated surface required.
-- **Analysis sourcing plan:** pinned sources, fields, joins, privacy, readiness, and executor handoff.
-- **Bounded validation request:** approved checks and hard limits; never a metric query.
+- **Analysis sourcing plan:** pinned sources, fields, joins, classifications, processing-policy
+  metadata, evidence gaps, and readiness for `datahub-explorer`.
 - **Catalog proposal/review:** draft records, conflicts, drift, lineage, and reviewer actions.
 
 ## Final checks
 
-- No row data, credentials, private samples, or internal publication were collected.
+- No row data, credentials, samples, or internal publication were collected by this skill.
 - Technical facts and business claims follow the profile's fact-specific authority.
 - Every source pins Dataset, technical snapshot, schema snapshot, fields, and evidence.
 - Every join pins the schemas on both sides.
 - Stale evidence, conflicts, tied candidates, and rejected candidates are disclosed.
 - Field-level classification, purpose, handling, export, minimisation, and evidence are explicit.
-- Execution remains behind approval and an authorised executor.
+- Query preview and sampling remain owned by `datahub-explorer`; execution remains owned by
+  `zalopay-data-analytics`.
 
 Run the sanitised [evaluation cases](references/evaluation.md) before treating a revision as
 validated.

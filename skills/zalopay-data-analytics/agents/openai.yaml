@@ -1,0 +1,10 @@
+interface:
+  display_name: "ZaloPay Data Analytics"
+  short_description: "Governed analytics through DataHub and Jupyter"
+  default_prompt: "Use $zalopay-data-analytics to answer my data question with governed sources and validated Jupyter execution."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "jupyter"
+      description: "Execute approved analysis on ZaloPay JupyterHub"
+      transport: "stdio"

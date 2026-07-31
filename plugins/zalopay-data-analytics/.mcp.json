@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "jupyter": {
+      "command": "python3",
+      "args": ["./scripts/jupyter_mcp_launcher.py"],
+      "cwd": ".",
+      "env_vars": ["JUPYTERHUB_TOKEN"]
+    },
+    "zalopay-pme-bridge": {
+      "command": "python3",
+      "args": ["./scripts/pme_bridge_launcher.py"],
+      "cwd": ".",
+      "env_vars": ["JUPYTERHUB_TOKEN", "PME_TOKEN"]
+    }
+  }
+}

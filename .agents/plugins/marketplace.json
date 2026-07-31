@@ -1,0 +1,20 @@
+{
+  "name": "zlp-po-tool-kit",
+  "interface": {
+    "displayName": "ZLP PO Tool Kit"
+  },
+  "plugins": [
+    {
+      "name": "zalopay-data-analytics",
+      "source": {
+        "source": "local",
+        "path": "./plugins/zalopay-data-analytics"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Data"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
 interface:
   display_name: "DataHub Explorer"
-  short_description: "Discover, confirm, and run governed queries"
-  default_prompt: "Use $datahub-explorer to find governed sources, show me an exact bounded query preview, wait for my confirmation, then execute through $jupyter-skill and return validated chat or CSV results."
+  short_description: "Find sources and approve exact queries"
+  default_prompt: "Use $datahub-explorer to select governed sources and prepare an exact query preview for approval."

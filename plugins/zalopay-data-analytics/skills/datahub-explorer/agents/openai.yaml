@@ -1,0 +1,4 @@
+interface:
+  display_name: "DataHub Explorer"
+  short_description: "Find sources and approve exact queries"
+  default_prompt: "Use $datahub-explorer to select governed sources and prepare an exact query preview for approval."
