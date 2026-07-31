@@ -7,7 +7,7 @@
   "editorType": ["figma"],
   "documentAccess": "dynamic-page",
   "networkAccess": {
-    "allowedDomains": ["http://127.0.0.1:3847"],
-    "reasoning": "Syncs only the PO's explicitly selected wireframe frames to the loopback-only Local Wireframe Intake MCP server. No cloud endpoint or telemetry is used."
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:3847"]
   }
 }

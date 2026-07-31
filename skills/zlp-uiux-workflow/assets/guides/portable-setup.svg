@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">
+  <rect width="1200" height="820" fill="#f4f7fb"/>
+  <style>
+    text{font-family:Arial,sans-serif;fill:#0b1f33}
+    .title{font-size:34px;font-weight:700}
+    .h{font-size:22px;font-weight:700}
+    .body{font-size:17px}
+    .small{font-size:15px;fill:#47627d}
+    .card{fill:#fff;stroke:#cad8e6;stroke-width:2}
+    .blue{fill:#075fe4}
+    .white{fill:#fff;font-weight:700;font-size:16px}
+    .num{fill:#075fe4;font-size:22px;font-weight:700}
+  </style>
+  <text x="54" y="62" class="title">Cài ZaloPay UIUX portable — làm một lần trước project</text>
+  <g transform="translate(54 100)">
+    <rect class="card" width="1092" height="146" rx="18"/>
+    <text x="26" y="42" class="num">1</text>
+    <text x="68" y="42" class="h">Attach ZIP → agent tự setup</text>
+    <text x="68" y="76" class="body">Agent giải nén, cài skill/runtime, cấu hình MCP và mở PO Prototype Kit.</text>
+    <rect x="68" y="94" width="390" height="34" rx="8" class="blue"/>
+    <text x="88" y="117" class="white">Approve setup khi agent yêu cầu</text>
+  </g>
+  <g transform="translate(54 268)">
+    <rect class="card" width="1092" height="146" rx="18"/>
+    <text x="26" y="42" class="num">2</text>
+    <text x="68" y="42" class="h">Figma Desktop → Plugins → Development</text>
+    <text x="68" y="76" class="body">Chọn “Import plugin from manifest…” rồi chọn file manifest đã được reveal.</text>
+    <rect x="68" y="94" width="420" height="34" rx="8" fill="#eaf2ff"/>
+    <text x="88" y="117" class="body">ZaloPay PO UIUX Bridge / manifest.json</text>
+  </g>
+  <g transform="translate(54 436)">
+    <rect class="card" width="1092" height="146" rx="18"/>
+    <text x="26" y="42" class="num">3</text>
+    <text x="68" y="42" class="h">Chạy Bridge → Scan / Refresh PO Kit</text>
+    <text x="68" y="76" class="body">Bridge tự audit SF Pro Display và sync component catalog về Local Intake.</text>
+    <rect x="68" y="94" width="300" height="34" rx="8" class="blue"/>
+    <text x="91" y="117" class="white">Scan / Refresh PO Kit</text>
+  </g>
+  <g transform="translate(54 604)">
+    <rect class="card" width="1092" height="146" rx="18"/>
+    <text x="26" y="42" class="num">4</text>
+    <text x="68" y="42" class="h">Quay lại agent</text>
+    <text x="68" y="76" class="body">Agent gọi uiux_installation_status. Chỉ khi READY mới bắt đầu hỏi project.</text>
+    <rect x="68" y="94" width="330" height="34" rx="8" fill="#dff7ea"/>
+    <text x="91" y="117" style="font-family:Arial,sans-serif;fill:#087a4b;font-size:16px;font-weight:700">Cài đặt hoàn tất — READY</text>
+  </g>
+  <text x="54" y="790" class="small">Nếu thiếu font, setup report mở trang Apple Fonts chính thức; cài xong mở lại Figma và scan lại.</text>
+</svg>

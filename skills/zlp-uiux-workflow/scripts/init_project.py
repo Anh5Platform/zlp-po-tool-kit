@@ -99,6 +99,8 @@ def main() -> int:
         "sources": {
             "ticketUrl": "",
             "wireframeTool": "",
+            "wireframeArchive": "",
+            "wireframeIndex": "",
             "wireframeUrl": "",
             "figmaTargetUrl": "",
             "designSystemUrl": DEFAULT_DESIGN_SYSTEM_URL,
@@ -131,6 +133,7 @@ def main() -> int:
             "maximumScreensPerBatch": 4,
             "contextMode": "stage-minimal",
             "track": "hybrid",
+            "wireframeHandoff": "zip-first",
         },
         "approvals": {
             "canonicalWireframe": "PENDING",

@@ -168,17 +168,53 @@
           <span class="badge">Free · Local · Strict</span>
         </div>
         <p class="muted">
-          Agent tạo screen options bằng component/style local. PO chỉ review,
-          kéo cả option frame hoặc promote option đã chọn.
+          PO chỉ hoàn tất setup một lần, tạo design options và duyệt lựa chọn.
+          Mapping, JSON, promote và prototype chạy phía sau.
         </p>
         <div class="steps">
-          <div class="step"><strong>1.</strong> Sync wireframe<br />agent đọc local</div>
-          <div class="step"><strong>2.</strong> Scan kit 1 lần<br />lưu catalog</div>
-          <div class="step"><strong>3.</strong> Apply spec<br />tạo options</div>
-          <div class="step"><strong>4.</strong> Promote<br />prototype</div>
+          <div class="step"><strong>1.</strong> Hoàn tất setup<br />một lần</div>
+          <div class="step"><strong>2.</strong> Tạo options<br />từ ZIP</div>
+          <div class="step"><strong>3.</strong> Chọn phương án<br />trên canvas</div>
+          <div class="step"><strong>4.</strong> Duyệt<br />tạo prototype</div>
         </div>
       </header>
 
+      <section class="card stack">
+        <div class="row spread">
+          <div>
+            <h2>Thiết lập lần đầu</h2>
+            <p class="muted">
+              Tự setup 3 pages, scan Design System, kiểm tra font và chạy Aha demo.
+            </p>
+          </div>
+          <button id="complete-setup" class="primary" type="button">
+            Hoàn tất cài đặt
+          </button>
+        </div>
+        <div id="complete-setup-status" class="muted">
+          Chỉ cần chạy một lần trên bản Design System đã duplicate.
+        </div>
+      </section>
+
+      <section class="card stack">
+        <div class="row spread">
+          <div>
+            <h2>Design batch đang chờ</h2>
+            <p class="muted">
+              Attach Stitch ZIP trong chat. Agent tự audit và gửi batch tới đây.
+            </p>
+          </div>
+          <button id="load-design-batch" class="primary" type="button">
+            Tạo design options
+          </button>
+        </div>
+        <div id="design-batch-status" class="muted">
+          Chưa kiểm tra batch.
+        </div>
+      </section>
+
+      <details>
+        <summary>Advanced · Live-sync wireframe từ Figma</summary>
       <section class="card stack">
         <div class="row spread">
           <h2>Local Wireframe Intake</h2>
@@ -197,6 +233,7 @@
           Chưa kiểm tra Local Intake tại 127.0.0.1:3847.
         </div>
       </section>
+      </details>
 
       <section class="card stack">
         <div class="row spread">
@@ -214,10 +251,46 @@
         <div id="scan-status" class="muted">
           Chưa chạy scan trong phiên này.
         </div>
+        <details>
+          <summary>Setup PO Kit từ bản duplicate</summary>
+          <p class="muted">
+            Chạy một lần trong bản Design System đã Duplicate to Drafts.
+          </p>
+          <button id="prepare-starter-kit" type="button">
+            Setup PO Kit 3-page
+          </button>
+        </details>
+        <details>
+          <summary>Maintainer tools</summary>
+          <button id="reset-aha-demo" type="button">
+            Reset Aha for release
+          </button>
+        </details>
       </section>
 
-      <details open>
-        <summary>Option-spec JSON từ agent</summary>
+      <details>
+        <summary>Advanced · Aha demo và setup thủ công</summary>
+      <section class="card stack">
+        <div class="row spread">
+          <div>
+            <h2>✨ 60-second Aha Moment</h2>
+            <p class="muted">
+              Xem Bridge biến một sketch xám đơn giản thành screen hoàn chỉnh
+              bằng local component, style và ZaloPay design principles.
+            </p>
+          </div>
+          <button id="run-aha-demo" class="primary" type="button" disabled>
+            Run Aha demo
+          </button>
+        </div>
+        <div id="aha-status" class="muted">
+          Scan PO Kit trước để mở khóa demo.
+        </div>
+      </section>
+      </details>
+
+      <details>
+        <summary>Advanced · Option-spec JSON</summary>
         <div class="stack" style="margin-top: 10px">
           <div class="row">
             <label class="file-label" for="file">Mở JSON</label>
@@ -233,16 +306,26 @@
 
       <section class="card stack">
         <div class="row spread">
-          <h2>Canonical selection</h2>
+          <div>
+            <h2>Duyệt lựa chọn</h2>
+            <p class="muted">
+              Chọn đúng một option frame cho mỗi screen trong batch.
+            </p>
+          </div>
+          <button id="approve-build" class="primary" type="button">
+            Duyệt lựa chọn &amp; tạo prototype
+          </button>
+        </div>
+        <details>
+          <summary>Advanced · Promote hoặc wire riêng</summary>
           <div class="row">
             <button id="promote" type="button">Promote selected option</button>
             <button id="wire-prototype" type="button">Wire prototype</button>
           </div>
-        </div>
+        </details>
         <p class="muted">
-          Chọn đúng một top-level option frame do Bridge tạo. Plugin clone nguyên
-          frame — vẫn giữ local component instances — vào section
-          <strong>✅ CANONICAL SCREENS</strong>.
+          Bridge ghi nhận approval, promote local instances rồi mới nối
+          prototype trên page <strong>02 — CANONICAL &amp; PROTOTYPE</strong>.
         </p>
       </section>
 
@@ -259,6 +342,17 @@
 
     <script>
       const environment = document.getElementById("environment");
+      const completeSetupButton = document.getElementById("complete-setup");
+      const completeSetupStatus = document.getElementById(
+        "complete-setup-status"
+      );
+      const loadDesignBatchButton = document.getElementById(
+        "load-design-batch"
+      );
+      const designBatchStatus = document.getElementById(
+        "design-batch-status"
+      );
+      const approveBuildButton = document.getElementById("approve-build");
       const specInput = document.getElementById("spec");
       const log = document.getElementById("log");
       const applyButton = document.getElementById("apply");
@@ -267,12 +361,19 @@
       const scanStatus = document.getElementById("scan-status");
       const copyCatalogButton = document.getElementById("copy-catalog");
       const downloadCatalogButton = document.getElementById("download-catalog");
+      const prepareStarterKitButton = document.getElementById(
+        "prepare-starter-kit"
+      );
+      const runAhaDemoButton = document.getElementById("run-aha-demo");
+      const ahaStatus = document.getElementById("aha-status");
+      const resetAhaDemoButton = document.getElementById("reset-aha-demo");
       const intakeResult = document.getElementById("intake-result");
       const intakeStatusButton = document.getElementById("intake-status");
       const syncWireframesButton = document.getElementById("sync-wireframes");
-      const INTAKE_URL = "http://127.0.0.1:3847";
+      const INTAKE_URL = "http://localhost:3847";
       let lastValidatedText = "";
       let currentCatalog = null;
+      let currentBatch = null;
 
       function post(type, payload = {}) {
         parent.postMessage({ pluginMessage: { type, ...payload } }, "*");
@@ -320,10 +421,15 @@
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const data = await response.json();
           intakeResult.textContent =
-            data.status === "READY"
-              ? `Connected · snapshot READY · ${data.screenCount} screens`
-              : "Connected · chưa có snapshot. Chọn wireframe rồi bấm Sync.";
-          intakeResult.className = "ok";
+            data.installation?.status === "READY"
+              ? `Connected · installation READY · ${data.screenCount} wireframe screens`
+              : data.installation?.status === "AHA_REQUIRED"
+                ? "Connected · setup kỹ thuật READY · chạy Aha demo để mở khóa project."
+              : "Connected · installation chưa READY. Scan PO Kit để hoàn tất.";
+          intakeResult.className =
+            ["READY", "AHA_REQUIRED"].includes(data.installation?.status)
+              ? "ok"
+              : "muted";
           return true;
         } catch (error) {
           intakeResult.textContent =
@@ -333,6 +439,88 @@
         } finally {
           intakeStatusButton.disabled = false;
         }
+      }
+
+      async function syncCatalog(catalog) {
+        const response = await fetch(`${INTAKE_URL}/catalog`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(catalog)
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.message || `HTTP ${response.status}`);
+        }
+        return result;
+      }
+
+      async function finalizeCatalog(catalog, cached = false) {
+        currentCatalog = catalog;
+        copyCatalogButton.disabled = false;
+        downloadCatalogButton.disabled = false;
+        const localFoundationReady =
+          catalog.starterAudit?.status === "READY" &&
+          catalog.fontAudit?.status === "READY";
+        const localAhaCompleted = catalog.ahaDemo?.status === "COMPLETED";
+        runAhaDemoButton.disabled =
+          !localFoundationReady || localAhaCompleted;
+        ahaStatus.textContent = localAhaCompleted
+          ? "Aha Moment đã hoàn tất · đang xác nhận installation gate."
+          : localFoundationReady
+            ? "Setup kỹ thuật đã sẵn sàng. Chạy demo trước khi bắt đầu project."
+            : "Hoàn tất Starter/font audit để mở khóa demo.";
+        ahaStatus.className = localAhaCompleted ? "ok" : "muted";
+        const synced = await syncCatalog(catalog);
+        const ready = synced.installation?.status === "READY";
+        const missing = synced.installation?.fontAudit?.missing || [];
+        const starter = synced.installation?.starterAudit;
+        const aha = synced.installation?.ahaDemo;
+        const foundationReady =
+          starter?.status === "READY" &&
+          synced.installation?.fontAudit?.status === "READY";
+        const ahaCompleted = aha?.status === "COMPLETED";
+        runAhaDemoButton.disabled = !foundationReady || ahaCompleted;
+        ahaStatus.textContent = ahaCompleted
+          ? "Aha Moment đã hoàn tất · workflow project đã được mở khóa."
+          : foundationReady
+            ? "Setup kỹ thuật đã sẵn sàng. Chạy demo trước khi bắt đầu project."
+            : "Hoàn tất Starter/font audit để mở khóa demo.";
+        ahaStatus.className = ahaCompleted ? "ok" : "muted";
+        scanStatus.textContent = ready
+          ? "Catalog đã sync tự động · INSTALLATION READY."
+          : foundationReady
+            ? "SETUP READY · chạy Aha demo để mở khóa project."
+          : starter?.status !== "READY"
+            ? `Catalog đã sync nhưng kit chưa đạt cấu trúc Starter: ` +
+              `${starter?.pageCount ?? "?"}/3 pages.`
+            : `Catalog đã sync nhưng thiếu font: ${missing.join(", ") || "hãy rescan"}.`;
+        setLog(
+          {
+            status: ready
+              ? "INSTALLATION_READY"
+              : foundationReady
+                ? "AHA_REQUIRED"
+                : "FONT_ACTION_REQUIRED",
+            source: cached ? "CACHE" : "FULL_SCAN",
+            kitVersion: catalog.kitVersion,
+            componentSets: catalog.componentSets.length,
+            components: catalog.components.length,
+            textStyles: catalog.textStyles.length,
+            paintStyles: catalog.paintStyles.length,
+            fontAudit: catalog.fontAudit,
+            starterAudit: catalog.starterAudit,
+            ahaDemo: catalog.ahaDemo,
+            next: ready
+              ? "Quay lại Codex/Claude. Agent sẽ xác nhận cài đặt hoàn tất rồi mới bắt đầu project."
+              : foundationReady
+                ? "Bấm Run Aha demo để trải nghiệm Sketch → ZaloPay Design và mở khóa project."
+              : starter?.status !== "READY"
+                ? "Dùng PO Kit release 3-page đã chuẩn hóa; PO không tự migrate Design System."
+                : "Cài font còn thiếu từ https://developer.apple.com/fonts/, mở lại Figma và Scan / Refresh PO Kit."
+          },
+          ready ? "ok" : foundationReady ? "muted" : "error"
+        );
+        void checkIntake();
       }
 
       function safeHtml(value) {
@@ -380,6 +568,38 @@
       specInput.addEventListener("input", invalidate);
 
       refreshButton.onclick = () => post("environment");
+      completeSetupButton.onclick = () => {
+        completeSetupButton.disabled = true;
+        completeSetupStatus.textContent =
+          "Đang setup pages, scan Design System và tạo Aha demo…";
+        setLog("Đang hoàn tất cài đặt. Không đóng Figma.");
+        post("complete-setup");
+      };
+      loadDesignBatchButton.onclick = async () => {
+        loadDesignBatchButton.disabled = true;
+        designBatchStatus.textContent = "Đang nhận design batch từ agent…";
+        try {
+          const response = await fetch(`${INTAKE_URL}/option-spec`, {
+            method: "GET",
+            cache: "no-store"
+          });
+          const value = await response.json();
+          if (!response.ok) {
+            throw new Error(value.message || `HTTP ${response.status}`);
+          }
+          currentBatch = value;
+          specInput.value = JSON.stringify(value, null, 2);
+          lastValidatedText = specInput.value;
+          designBatchStatus.textContent =
+            `${value.project} · ${value.screenGroups.length} screen groups · đang tạo options…`;
+          post("apply", { spec: value });
+        } catch (error) {
+          designBatchStatus.textContent = error.message;
+          designBatchStatus.className = "error";
+          setLog(error.message, "error");
+          loadDesignBatchButton.disabled = false;
+        }
+      };
       intakeStatusButton.onclick = checkIntake;
       syncWireframesButton.onclick = async () => {
         if (!(await checkIntake())) return;
@@ -403,11 +623,50 @@
         setLog("Đang promote option đã chọn…");
         post("promote");
       };
+
+      prepareStarterKitButton.onclick = () => {
+        const confirmed = confirm(
+          "Bridge sẽ setup bản duplicate thành PO Kit 3-page. Tiếp tục?"
+        );
+        if (!confirmed) return;
+        prepareStarterKitButton.disabled = true;
+        setLog("Đang chuẩn hóa Starter Kit…");
+        post("prepare-starter-kit");
+      };
+      runAhaDemoButton.onclick = () => {
+        runAhaDemoButton.disabled = true;
+        ahaStatus.textContent =
+          "Đang dựng sketch và áp dụng local ZaloPay components/styles…";
+        setLog("Đang tạo Aha Moment: Sketch → ZaloPay Design.");
+        post("run-aha-demo");
+      };
+      resetAhaDemoButton.onclick = () => {
+        const confirmed = confirm(
+          "Xóa section Aha demo và đưa status về REQUIRED để đóng release cho PO mới?"
+        );
+        if (!confirmed) return;
+        resetAhaDemoButton.disabled = true;
+        setLog("Đang reset Aha Moment cho release…");
+        post("reset-aha-demo");
+      };
       document.getElementById("wire-prototype").onclick = () => {
         try {
           setLog("Đang validate canonical frames và wire prototype…");
           post("wire-prototype", { spec: parseSpec() });
         } catch (error) {
+          setLog(error.message, "error");
+        }
+      };
+      approveBuildButton.onclick = () => {
+        try {
+          const spec = currentBatch || parseSpec();
+          approveBuildButton.disabled = true;
+          setLog(
+            "Đang ghi nhận lựa chọn, promote canonical và tạo prototype…"
+          );
+          post("approve-and-build", { spec });
+        } catch (error) {
+          approveBuildButton.disabled = false;
           setLog(error.message, "error");
         }
       };
@@ -500,6 +759,12 @@
                 `${data.counts.textStyles} text styles · ` +
                 `${data.counts.paintStyles} paint styles</div>`
               : `<div>Chưa scan. Chỉ lần đầu hoặc sau khi kit thay đổi mới cần full scan.</div>`,
+            `<div><strong>Figma Starter:</strong> ${safeHtml(
+              data.starterAudit?.status || "NOT_SCANNED"
+            )} · ${safeHtml(data.starterAudit?.pageCount ?? "?")}/3 pages</div>`,
+            `<div><strong>Aha Moment:</strong> ${safeHtml(
+              data.ahaDemo?.status || "REQUIRED"
+            )}</div>`,
             `<div><strong>Selection:</strong> ${selection}</div>`
           ].join("");
           if (data.cacheStatus === "READY" && !currentCatalog) {
@@ -524,33 +789,112 @@
         }
 
         if (message.type === "catalog-result") {
-          currentCatalog = message.payload;
           scanButton.disabled = false;
           refreshButton.disabled = false;
-          scanStatus.textContent =
-            `Scan hoàn tất trong ${currentCatalog.metrics.scanDurationMs} ms. ` +
-            "Cache READY.";
-          copyCatalogButton.disabled = false;
-          downloadCatalogButton.disabled = false;
-          setLog(
-            {
-              status: "CATALOG_READY",
-              kitVersion: currentCatalog.kitVersion,
-              componentSets: currentCatalog.componentSets.length,
-              components: currentCatalog.components.length,
-              textStyles: currentCatalog.textStyles.length,
-              paintStyles: currentCatalog.paintStyles.length,
-              scanDurationMs: currentCatalog.metrics.scanDurationMs,
-              approxCatalogTokens: currentCatalog.metrics.approxTokens,
-              ambiguousComponents: currentCatalog.metrics.ambiguousComponents,
-              ambiguousTextStyles: currentCatalog.metrics.ambiguousTextStyles,
-              ambiguousPaintStyles: currentCatalog.metrics.ambiguousPaintStyles,
-              next:
-                "Download catalog một lần. Các lượt sau agent query file local; không paste toàn bộ JSON vào chat."
-            },
-            "ok"
-          );
+          void finalizeCatalog(message.payload).catch(error => {
+            scanStatus.textContent = `Không sync được catalog: ${error.message}`;
+            setLog(error.message, "error");
+          });
           post("environment");
+        }
+
+        if (message.type === "starter-kit-result") {
+          prepareStarterKitButton.disabled = false;
+          const data = message.payload;
+          setLog(data, data.after?.status === "READY" ? "ok" : "error");
+          post("environment");
+        }
+
+        if (message.type === "complete-setup-result") {
+          completeSetupButton.disabled = false;
+          const data = message.payload;
+          currentCatalog = data.catalog || data.aha?.catalog || currentCatalog;
+          if (data.status === "SETUP_COMPLETED") {
+            completeSetupButton.disabled = true;
+            completeSetupStatus.textContent =
+              "Cài đặt hoàn tất · Aha demo đã tạo · có thể bắt đầu project.";
+            completeSetupStatus.className = "ok";
+            setLog(data, "ok");
+            if (currentCatalog) {
+              void syncCatalog(currentCatalog).catch(() => {});
+            }
+          } else if (data.status === "FONT_ACTION_REQUIRED") {
+            completeSetupStatus.textContent =
+              `Thiếu font: ${data.fontAudit?.missing?.join(", ") || "SF Pro Display"}. ` +
+              "Cài font, mở lại Figma rồi bấm Hoàn tất cài đặt.";
+            completeSetupStatus.className = "error";
+            setLog(data, "error");
+          } else {
+            completeSetupStatus.textContent =
+              "Setup chưa hoàn tất. Xem kết quả và thử lại.";
+            completeSetupStatus.className = "error";
+            setLog(data, "error");
+          }
+          post("environment");
+        }
+
+        if (message.type === "aha-demo-result") {
+          const data = message.payload;
+          currentCatalog = data.catalog;
+          void syncCatalog(data.catalog)
+            .then(result => {
+              const ready = result.installation?.status === "READY";
+              ahaStatus.textContent = ready
+                ? "Aha Moment hoàn tất · project workflow đã được mở khóa."
+                : "Demo đã tạo nhưng installation gate chưa READY.";
+              ahaStatus.className = ready ? "ok" : "error";
+              setLog(
+                {
+                  status: data.status,
+                  before: data.before,
+                  after: data.after,
+                  localAssets: data.localAssets,
+                  principles: data.principles,
+                  next:
+                    "Quan sát hai screen cạnh nhau trên canvas. Quay lại agent để bắt đầu project đầu tiên."
+                },
+                ready ? "ok" : "error"
+              );
+              post("environment");
+              void checkIntake();
+            })
+            .catch(error => {
+              ahaStatus.textContent =
+                "Aha Moment đã tạo local. Local Intake chưa kết nối; agent sẽ " +
+                "sync cache khi runtime hoạt động.";
+              ahaStatus.className = "muted";
+              setLog(
+                {
+                  status: "AHA_COMPLETED_LOCAL_SYNC_PENDING",
+                  section: data.section,
+                  localAssets: data.localAssets,
+                  principles: data.principles,
+                  syncError: error.message
+                },
+                "muted"
+              );
+              post("environment");
+            });
+        }
+
+        if (message.type === "aha-reset-result") {
+          resetAhaDemoButton.disabled = false;
+          const data = message.payload;
+          currentCatalog = data.catalog;
+          runAhaDemoButton.disabled = false;
+          ahaStatus.textContent =
+            "Aha Moment đã reset · release sẽ yêu cầu PO chạy demo.";
+          ahaStatus.className = "muted";
+          setLog(data, "ok");
+          post("environment");
+        }
+
+        if (message.type === "approve-and-build-result") {
+          approveBuildButton.disabled = false;
+          setLog(message.payload, "ok");
+          designBatchStatus.textContent =
+            "Đã promote canonical và tạo prototype. Entry frame đã được chọn.";
+          designBatchStatus.className = "ok";
         }
 
         if (message.type === "wireframe-export-result") {
@@ -607,19 +951,10 @@
         }
 
         if (message.type === "cached-catalog-result") {
-          currentCatalog = message.payload;
-          copyCatalogButton.disabled = false;
-          downloadCatalogButton.disabled = false;
-          setLog(
-            {
-              status: "CACHED_CATALOG_READY",
-              generatedAt: currentCatalog.generatedAt,
-              approxCatalogTokens: currentCatalog.metrics.approxTokens,
-              next:
-                "Dùng catalog đã lưu; chỉ Rescan nếu PO Kit vừa thay đổi."
-            },
-            "ok"
-          );
+          void finalizeCatalog(message.payload, true).catch(error => {
+            scanStatus.textContent = `Không sync được cache: ${error.message}`;
+            setLog(error.message, "error");
+          });
         }
 
         if (message.type === "validate-result") {
@@ -630,6 +965,11 @@
 
         if (message.type === "apply-result") {
           invalidate();
+          loadDesignBatchButton.disabled = false;
+          designBatchStatus.textContent =
+            `Đã tạo ${message.payload.sections.length} option groups. ` +
+            "Chọn một option cho mỗi screen, rồi bấm Duyệt lựa chọn & tạo prototype.";
+          designBatchStatus.className = "ok";
           setLog(
             {
               status: "OPTION_BOARD_CREATED",
@@ -639,6 +979,9 @@
                 "Review options. Chọn một option frame rồi Promote, hoặc kéo cả frame."
             },
             "ok"
+          );
+          void fetch(`${INTAKE_URL}/option-spec`, { method: "DELETE" }).catch(
+            () => {}
           );
           post("environment");
         }
@@ -672,6 +1015,13 @@
           scanButton.disabled = false;
           refreshButton.disabled = false;
           syncWireframesButton.disabled = false;
+          completeSetupButton.disabled = false;
+          loadDesignBatchButton.disabled = false;
+          approveBuildButton.disabled = false;
+          if (currentCatalog?.ahaDemo?.status !== "COMPLETED") {
+            runAhaDemoButton.disabled = false;
+          }
+          resetAhaDemoButton.disabled = false;
           scanStatus.textContent =
             `Lỗi: ${message.payload.message}`;
           invalidate();
@@ -687,7 +1037,6 @@
       };
 
       post("environment");
-      void checkIntake();
     </script>
   </body>
 </html>

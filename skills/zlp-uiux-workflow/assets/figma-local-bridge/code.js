@@ -6,12 +6,23 @@ const MAX_NODES = 1500;
 const KIT_NAMESPACE = "zalopay_po_kit";
 const KIT_VERSION_KEY = "version";
 const CATALOG_VERSION = 2;
-const CACHE_SCHEMA_VERSION = 4;
+const CACHE_SCHEMA_VERSION = 7;
 const CACHE_PREFIX = "zlp-po-kit-catalog:";
 const DOCUMENT_ID_KEY = "bridge-document-id";
 const OPTION_ROLE_KEY = "bridge-role";
 const OPTION_ROLE = "option";
 const CANONICAL_ROLE = "canonical";
+const STARTER_PAGE_NAMES = [
+  "00 — PO KIT",
+  "01 — OPTIONS",
+  "02 — CANONICAL & PROTOTYPE"
+];
+const KIT_PAGE_NAME = STARTER_PAGE_NAMES[0];
+const OPTIONS_PAGE_NAME = STARTER_PAGE_NAMES[1];
+const CANONICAL_PAGE_NAME = STARTER_PAGE_NAMES[2];
+const PROJECT_SECTION_KEY = "bridge-project";
+const AHA_DEMO_KEY = "aha-demo-completed-at";
+const AHA_DEMO_PROJECT = "✨ AHA MOMENT";
 const MAX_WIREFRAME_SCREENS = 24;
 const MAX_WIREFRAME_NODES_PER_SCREEN = 4000;
 const MAX_WIREFRAME_DEPTH = 16;
@@ -389,6 +400,33 @@ function uniqueOnlyMap(groups) {
   );
 }
 
+async function auditTextStyleFonts(textStyles) {
+  const unique = new Map();
+  for (const style of textStyles) {
+    if (!style.fontName || style.fontName === figma.mixed) continue;
+    unique.set(
+      `${style.fontName.family}/${style.fontName.style}`,
+      style.fontName
+    );
+  }
+  const missing = [];
+  for (const [name, fontName] of [...unique.entries()].sort(([a], [b]) =>
+    a.localeCompare(b)
+  )) {
+    try {
+      await figma.loadFontAsync(fontName);
+    } catch (error) {
+      missing.push(name);
+    }
+  }
+  const required = [...unique.keys()].sort((a, b) => a.localeCompare(b));
+  return {
+    status: missing.length ? "MISSING" : "READY",
+    required,
+    missing
+  };
+}
+
 async function buildCatalogIndex() {
   await figma.loadAllPagesAsync();
   const [
@@ -417,6 +455,7 @@ async function buildCatalogIndex() {
   ]);
   const textStyleGroups = groupedByName(textStyles);
   const paintStyleGroups = groupedByName(paintStyles);
+  const fontAudit = await auditTextStyleFonts(textStyles);
   const componentSetMap = new Map(
     [...componentGroups.entries()]
       .filter(([, items]) => items.length === 1 && items[0].type === "COMPONENT_SET")
@@ -435,6 +474,7 @@ async function buildCatalogIndex() {
     paintStyles,
     effectStyles,
     gridStyles,
+    fontAudit,
     standaloneComponentMap,
     componentSetMap,
     textStyleMap: uniqueOnlyMap(textStyleGroups),
@@ -493,6 +533,17 @@ function documentId() {
   return value;
 }
 
+function ahaDemoAudit() {
+  const completedAt = figma.root.getSharedPluginData(
+    KIT_NAMESPACE,
+    AHA_DEMO_KEY
+  );
+  return {
+    status: completedAt ? "COMPLETED" : "REQUIRED",
+    completedAt: completedAt || null
+  };
+}
+
 function nodePath(node) {
   const names = [];
   let current = node;
@@ -537,7 +588,7 @@ function cacheKey() {
   return `${CACHE_PREFIX}${documentId()}`;
 }
 
-function catalogRecord(index, scanDurationMs) {
+function catalogRecord(index, scanDurationMs, starter) {
   const kitVersion =
     figma.root.getSharedPluginData(KIT_NAMESPACE, KIT_VERSION_KEY) || "UNSTAMPED";
   return {
@@ -547,6 +598,9 @@ function catalogRecord(index, scanDurationMs) {
     kitVersion,
     fileName: figma.root.name,
     generatedAt: new Date().toISOString(),
+    fontAudit: index.fontAudit,
+    starterAudit: starter,
+    ahaDemo: ahaDemoAudit(),
     componentSets: [...index.componentSets]
       .sort((a, b) => a.name.localeCompare(b.name))
       .map(set => ({
@@ -601,6 +655,23 @@ function publicCatalog(record) {
     kitVersion: record.kitVersion,
     fileName: record.fileName,
     generatedAt: record.generatedAt,
+    fontAudit: record.fontAudit || {
+      status: "RESCAN_REQUIRED",
+      required: [],
+      missing: []
+    },
+    starterAudit: record.starterAudit || {
+      status: "RESCAN_REQUIRED",
+      pageCount: null,
+      maxPages: 3,
+      requiredPages: STARTER_PAGE_NAMES,
+      missingPages: STARTER_PAGE_NAMES,
+      extraPages: []
+    },
+    ahaDemo: record.ahaDemo || {
+      status: "REQUIRED",
+      completedAt: null
+    },
     strictResolution: "exact-local-name",
     usage:
       "Save this file. Query a small slice with scripts/query_component_catalog.py; do not paste the full catalog into AI chat.",
@@ -643,7 +714,8 @@ function publicCatalog(record) {
         ...record.components
       ].filter(item => item.ambiguous).length,
       ambiguousTextStyles: record.textStyles.filter(item => item.ambiguous).length,
-      ambiguousPaintStyles: record.paintStyles.filter(item => item.ambiguous).length
+      ambiguousPaintStyles: record.paintStyles.filter(item => item.ambiguous).length,
+      missingFonts: (record.fontAudit?.missing || []).length
     }
   };
 }
@@ -681,6 +753,23 @@ function cacheSummary(record) {
     status: "READY",
     generatedAt: record.generatedAt,
     scanDurationMs: record.scanDurationMs,
+    fontAudit: record.fontAudit || {
+      status: "RESCAN_REQUIRED",
+      required: [],
+      missing: []
+    },
+    starterAudit: record.starterAudit || {
+      status: "RESCAN_REQUIRED",
+      pageCount: null,
+      maxPages: 3,
+      requiredPages: STARTER_PAGE_NAMES,
+      missingPages: STARTER_PAGE_NAMES,
+      extraPages: []
+    },
+    ahaDemo: record.ahaDemo || {
+      status: "REQUIRED",
+      completedAt: null
+    },
     counts: {
       componentSets: record.componentSets.length,
       standaloneComponents: record.components.length,
@@ -1187,20 +1276,544 @@ function sectionResize(section, width, height) {
   }
 }
 
+async function starterAudit() {
+  await figma.loadAllPagesAsync();
+  const pageNames = figma.root.children.map(page => page.name);
+  const missingPages = STARTER_PAGE_NAMES.filter(name => !pageNames.includes(name));
+  const extraPages = pageNames.filter(name => !STARTER_PAGE_NAMES.includes(name));
+  return {
+    status:
+      pageNames.length === 3 &&
+      missingPages.length === 0 &&
+      extraPages.length === 0
+        ? "READY"
+        : "MIGRATION_REQUIRED",
+    pageCount: pageNames.length,
+    maxPages: 3,
+    requiredPages: STARTER_PAGE_NAMES,
+    missingPages,
+    extraPages
+  };
+}
+
+async function requireStarterPages() {
+  const audit = await starterAudit();
+  if (audit.status !== "READY") {
+    fail(
+      "PO Kit chưa tương thích Figma Starter (cần đúng 3 page chuẩn). Maintainer phải chạy Prepare Starter Kit trước khi phát hành.",
+      audit
+    );
+  }
+  return Object.fromEntries(
+    figma.root.children.map(page => [page.name, page])
+  );
+}
+
+async function prepareStarterKit() {
+  const before = await starterAudit();
+  if (before.status === "READY") {
+    return { status: "ALREADY_READY", before, after: before, movedNodes: 0 };
+  }
+
+  const sourcePages = [...figma.root.children];
+  const kitPage = sourcePages[0];
+  kitPage.name = `${KIT_PAGE_NAME} [MIGRATING]`;
+  await figma.setCurrentPageAsync(kitPage);
+  let cursorX = 0;
+  let movedNodes = 0;
+
+  try {
+    for (const page of sourcePages) {
+      await page.loadAsync();
+      const children = [...page.children];
+      if (!children.length) continue;
+      const minX = Math.min(...children.map(node => node.x));
+      const minY = Math.min(...children.map(node => node.y));
+      const maxX = Math.max(...children.map(node => node.x + node.width));
+      for (const node of children) {
+        const sourceX = node.x;
+        const sourceY = node.y;
+        if (page !== kitPage) kitPage.appendChild(node);
+        node.x = cursorX + sourceX - minX;
+        node.y = sourceY - minY;
+        movedNodes += 1;
+      }
+      cursorX += Math.max(1600, maxX - minX + 400);
+    }
+    for (const page of sourcePages) {
+      if (page !== kitPage) page.remove();
+    }
+    kitPage.name = KIT_PAGE_NAME;
+    const optionsPage = figma.createPage();
+    optionsPage.name = OPTIONS_PAGE_NAME;
+    const canonicalPage = figma.createPage();
+    canonicalPage.name = CANONICAL_PAGE_NAME;
+    await figma.setCurrentPageAsync(kitPage);
+    figma.root.setSharedPluginData(KIT_NAMESPACE, "starter-layout", "3-page-v1");
+    figma.commitUndo();
+    const after = await starterAudit();
+    return {
+      status: after.status === "READY" ? "STARTER_READY" : "ERROR",
+      before,
+      after,
+      movedNodes,
+      note:
+        "Đã gom bản duplicate về 3 page Starter."
+    };
+  } catch (error) {
+    throw error;
+  }
+}
+
+function projectSection(page, project, suffix) {
+  const existing = page.children.find(
+    node =>
+      node.type === "SECTION" &&
+      node.getPluginData(PROJECT_SECTION_KEY) === project
+  );
+  if (existing) return existing;
+  const section = figma.createSection();
+  section.name = `${project} — ${suffix}`;
+  section.setPluginData(PROJECT_SECTION_KEY, project);
+  section.x = page.children.length * 80;
+  section.y = page.children.length * 80;
+  sectionResize(section, 1200, 1200);
+  page.appendChild(section);
+  return section;
+}
+
+function selectAhaRecord(items, exactNames, patterns, label) {
+  for (const exact of exactNames) {
+    const matches = items.filter(
+      item => item.name.toLowerCase() === exact.toLowerCase()
+    );
+    if (matches.length === 1) return matches[0];
+  }
+  for (const pattern of patterns) {
+    const matches = items.filter(item =>
+      pattern.test(`${item.name} ${item.path || ""}`)
+    );
+    if (matches.length === 1) return matches[0];
+  }
+  fail(`Aha demo không resolve an toàn ${label} từ PO Kit.`, {
+    exactNames,
+    candidates: items
+      .filter(item =>
+        patterns.some(pattern =>
+          new RegExp(pattern.source, pattern.flags).test(
+            `${item.name} ${item.path || ""}`
+          )
+        )
+      )
+      .slice(0, 20)
+      .map(item => ({ name: item.name, path: item.path }))
+  });
+}
+
+async function ahaComponent(record, type, label) {
+  const node = await cachedNode(record, type, label);
+  const component =
+    node.type === "COMPONENT_SET" ? node.defaultVariant : node;
+  if (!component) fail(`${label} không có default variant.`);
+  return component;
+}
+
+async function setAhaInstanceText(instance, characters, preferredPattern) {
+  const textNodes = instance.findAllWithCriteria({ types: ["TEXT"] });
+  const preferred = textNodes.find(node =>
+    preferredPattern.test(`${node.name} ${node.characters}`)
+  );
+  const target = preferred || textNodes[0];
+  if (!target) return false;
+  await loadTextNodeFonts(target);
+  target.characters = characters;
+  return true;
+}
+
+async function createAhaText(parent, style, characters, name, width) {
+  const node = figma.createText();
+  node.name = name;
+  await loadTextStyleFont(style);
+  await node.setTextStyleIdAsync(style.id);
+  node.characters = characters;
+  node.textAutoResize = "HEIGHT";
+  if (width) node.resize(width, node.height);
+  parent.appendChild(node);
+  return node;
+}
+
+function solidPaint(hex, opacity = 1) {
+  const value = hex.replace("#", "");
+  return [
+    {
+      type: "SOLID",
+      color: {
+        r: parseInt(value.slice(0, 2), 16) / 255,
+        g: parseInt(value.slice(2, 4), 16) / 255,
+        b: parseInt(value.slice(4, 6), 16) / 255
+      },
+      opacity
+    }
+  ];
+}
+
+function ahaSketchBlock(parent, x, y, width, height, radius = 8) {
+  const block = figma.createRectangle();
+  block.name = "Sketch block";
+  block.x = x;
+  block.y = y;
+  block.resize(width, height);
+  block.cornerRadius = radius;
+  block.fills = solidPaint("#E2E8F0");
+  parent.appendChild(block);
+  return block;
+}
+
+async function runAhaDemo() {
+  const pages = await requireStarterPages();
+  const record = await readCatalogRecord();
+  if (!record) {
+    fail('Bấm "Scan / Refresh PO Kit" trước khi chạy Aha demo.');
+  }
+  if (record.fontAudit?.status !== "READY") {
+    fail("Aha demo cần font audit READY.", record.fontAudit);
+  }
+
+  const allComponents = [
+    ...record.componentSets.map(item => ({ ...item, type: "COMPONENT_SET" })),
+    ...record.components.map(item => ({ ...item, type: "COMPONENT" }))
+  ];
+  const navRecord = selectAhaRecord(
+    allComponents,
+    ["[new] Nav bar", "Navigation Bar"],
+    [/(\[new\]\s*)?nav(igation)?\s*bar/i],
+    "Navigation Bar"
+  );
+  const buttonRecord = selectAhaRecord(
+    allComponents,
+    ["Button/Large_48", "Button/Large 48", "Large_48"],
+    [/button.*large[_\s/-]*48/i, /button.*primary.*48/i],
+    "Primary Button 48"
+  );
+  const headingRecord = selectAhaRecord(
+    record.textStyles,
+    ["Heading - Bold/S24 - Large"],
+    [/heading.*bold.*s24/i],
+    "Heading - Bold"
+  );
+  const paragraphRecord = selectAhaRecord(
+    record.textStyles,
+    ["Paragraph - Regular/S16 - Large"],
+    [/paragraph.*regular.*s16/i],
+    "Paragraph - Regular"
+  );
+  const labelRecord = selectAhaRecord(
+    record.textStyles,
+    ["Label - Regular/S14 - Medium"],
+    [/label.*regular.*s14/i],
+    "Label - Regular"
+  );
+  const labelBoldRecord = selectAhaRecord(
+    record.textStyles,
+    ["Label - Bold/S14 - Medium"],
+    [/label.*bold.*s14/i],
+    "Label - Bold"
+  );
+  const backgroundRecord = selectAhaRecord(
+    record.paintStyles,
+    ["Other/V2 Background"],
+    [/other.*v2.*background/i, /background/i],
+    "Background paint style"
+  );
+  const surfaceRecord = selectAhaRecord(
+    record.paintStyles,
+    ["Primary/V2 White", "Im_primarybackgroundcolor"],
+    [/primary.*v2.*white/i, /primarybackgroundcolor/i],
+    "Surface paint style"
+  );
+
+  const [
+    navComponent,
+    buttonComponent,
+    headingStyle,
+    paragraphStyle,
+    labelStyle,
+    labelBoldStyle,
+    backgroundStyle,
+    surfaceStyle
+  ] = await Promise.all([
+    ahaComponent(navRecord, navRecord.type, "Navigation Bar"),
+    ahaComponent(buttonRecord, buttonRecord.type, "Primary Button 48"),
+    cachedStyle(headingRecord, "Heading - Bold"),
+    cachedStyle(paragraphRecord, "Paragraph - Regular"),
+    cachedStyle(labelRecord, "Label - Regular"),
+    cachedStyle(labelBoldRecord, "Label - Bold"),
+    cachedStyle(backgroundRecord, "Background paint style"),
+    cachedStyle(surfaceRecord, "Surface paint style")
+  ]);
+
+  const page = pages[OPTIONS_PAGE_NAME];
+  await page.loadAsync();
+  await figma.setCurrentPageAsync(page);
+  const section = projectSection(page, AHA_DEMO_PROJECT, "SKETCH → DESIGN");
+  for (const child of [...section.children]) child.remove();
+  section.name = "✨ AHA MOMENT — Sketch → ZaloPay Design";
+  sectionResize(section, 1060, 1040);
+
+  const boardTitle = await createAhaText(
+    section,
+    headingStyle,
+    "Từ sketch thô đến UI chuẩn ZaloPay trong một lần bấm",
+    "Aha title",
+    964
+  );
+  boardTitle.x = 48;
+  boardTitle.y = 32;
+
+  const sketch = figma.createFrame();
+  sketch.name = "01 — Simple sketch";
+  sketch.resize(390, 844);
+  sketch.x = 48;
+  sketch.y = 120;
+  sketch.fills = solidPaint("#F8FAFC");
+  sketch.strokes = solidPaint("#94A3B8");
+  sketch.strokeWeight = 2;
+  section.appendChild(sketch);
+  ahaSketchBlock(sketch, 16, 20, 358, 48, 6);
+  ahaSketchBlock(sketch, 16, 92, 250, 28, 4);
+  ahaSketchBlock(sketch, 16, 136, 330, 14, 3);
+  ahaSketchBlock(sketch, 16, 180, 358, 220, 12);
+  for (let index = 0; index < 3; index += 1) {
+    ahaSketchBlock(sketch, 32, 208 + index * 58, 120, 14, 3);
+    ahaSketchBlock(sketch, 220, 208 + index * 58, 122, 14, 3);
+  }
+  ahaSketchBlock(sketch, 16, 424, 358, 92, 12);
+  ahaSketchBlock(sketch, 16, 780, 358, 48, 8);
+  const sketchLabel = await createAhaText(
+    section,
+    labelBoldStyle,
+    "INPUT · sketch bố cục đơn giản",
+    "Sketch label",
+    390
+  );
+  sketchLabel.x = 48;
+  sketchLabel.y = 92;
+
+  const polished = figma.createFrame();
+  polished.name = "02 — ZaloPay DS result";
+  polished.resize(390, 844);
+  polished.x = 566;
+  polished.y = 120;
+  polished.clipsContent = true;
+  await polished.setFillStyleIdAsync(backgroundStyle.id);
+  polished.setPluginData("aha-demo", "result");
+  section.appendChild(polished);
+
+  const nav = navComponent.createInstance();
+  nav.name = "Navigation Bar · local instance";
+  polished.appendChild(nav);
+  nav.x = 0;
+  nav.y = 0;
+  nav.resize(390, nav.height);
+  await setAhaInstanceText(nav, "Xác nhận thanh toán", /title|tiêu đề/i);
+
+  const title = await createAhaText(
+    polished,
+    headingStyle,
+    "Kiểm tra thông tin",
+    "Screen title",
+    358
+  );
+  title.x = 16;
+  title.y = Math.max(88, nav.height + 24);
+
+  const description = await createAhaText(
+    polished,
+    paragraphStyle,
+    "Vui lòng kiểm tra trước khi xác nhận thanh toán.",
+    "Screen description",
+    358
+  );
+  description.x = 16;
+  description.y = title.y + title.height + 8;
+
+  const card = figma.createFrame();
+  card.name = "Payment summary · DS styled";
+  card.resize(358, 220);
+  card.x = 16;
+  card.y = description.y + description.height + 24;
+  card.cornerRadius = 12;
+  await card.setFillStyleIdAsync(surfaceStyle.id);
+  polished.appendChild(card);
+
+  const rows = [
+    ["Người nhận", "Cửa hàng Minh Anh"],
+    ["Nội dung", "Thanh toán đơn hàng"],
+    ["Số tiền", "280.000đ"]
+  ];
+  for (let index = 0; index < rows.length; index += 1) {
+    const [key, value] = rows[index];
+    const keyNode = await createAhaText(
+      card,
+      labelStyle,
+      key,
+      `Row ${index + 1} label`,
+      130
+    );
+    keyNode.x = 16;
+    keyNode.y = 20 + index * 62;
+    const valueNode = await createAhaText(
+      card,
+      index === 2 ? labelBoldStyle : labelStyle,
+      value,
+      `Row ${index + 1} value`,
+      180
+    );
+    valueNode.textAlignHorizontal = "RIGHT";
+    valueNode.x = 162;
+    valueNode.y = keyNode.y;
+  }
+
+  const principleNote = await createAhaText(
+    polished,
+    paragraphStyle,
+    "Rõ thứ bậc · Một hành động chính · Thông tin quyết định ở đúng thời điểm",
+    "Design principle evidence",
+    358
+  );
+  principleNote.x = 16;
+  principleNote.y = card.y + card.height + 20;
+
+  const button = buttonComponent.createInstance();
+  button.name = "Primary CTA · local instance";
+  polished.appendChild(button);
+  button.x = 16;
+  button.y = 780;
+  button.resize(358, 48);
+  await setAhaInstanceText(button, "Xác nhận thanh toán", /title|label|text/i);
+
+  const outputLabel = await createAhaText(
+    section,
+    labelBoldStyle,
+    "OUTPUT · local components + styles + ZaloPay principles",
+    "Output label",
+    442
+  );
+  outputLabel.x = 566;
+  outputLabel.y = 92;
+
+  const completedAt = new Date().toISOString();
+  figma.root.setSharedPluginData(KIT_NAMESPACE, AHA_DEMO_KEY, completedAt);
+  record.ahaDemo = { status: "COMPLETED", completedAt };
+  await saveCatalogRecord(record);
+  figma.currentPage.selection = [section];
+  figma.viewport.scrollAndZoomIntoView([section]);
+  figma.commitUndo();
+  return {
+    status: "AHA_COMPLETED",
+    section: { id: section.id, name: section.name },
+    before: "Simple grayscale sketch",
+    after: "ZaloPay DS screen",
+    localAssets: {
+      navigation: navRecord.name,
+      primaryButton: buttonRecord.name,
+      textStyles: [
+        headingRecord.name,
+        paragraphRecord.name,
+        labelRecord.name,
+        labelBoldRecord.name
+      ],
+      paintStyles: [backgroundRecord.name, surfaceRecord.name]
+    },
+    principles: [
+      "Clear hierarchy",
+      "One primary action",
+      "Decision information at the moment of action"
+    ],
+    completedAt,
+    catalog: publicCatalog(record)
+  };
+}
+
+async function resetAhaDemo() {
+  const pages = await requireStarterPages();
+  const page = pages[OPTIONS_PAGE_NAME];
+  await page.loadAsync();
+  const sections = page.children.filter(
+    node =>
+      node.type === "SECTION" &&
+      node.getPluginData(PROJECT_SECTION_KEY) === AHA_DEMO_PROJECT
+  );
+  for (const section of sections) section.remove();
+  figma.root.setSharedPluginData(KIT_NAMESPACE, AHA_DEMO_KEY, "");
+  const record = await readCatalogRecord();
+  let catalog = null;
+  if (record) {
+    record.ahaDemo = { status: "REQUIRED", completedAt: null };
+    await saveCatalogRecord(record);
+    catalog = publicCatalog(record);
+  }
+  figma.commitUndo();
+  return {
+    status: "AHA_RESET_FOR_RELEASE",
+    removedSections: sections.length,
+    ahaDemo: ahaDemoAudit(),
+    catalog
+  };
+}
+
+async function completeSetup() {
+  const starter = await prepareStarterKit();
+  if (starter.after?.status !== "READY") {
+    return {
+      status: "STARTER_ACTION_REQUIRED",
+      starterAudit: starter.after
+    };
+  }
+  const startedAt = Date.now();
+  const index = await buildCatalogIndex();
+  const record = catalogRecord(
+    index,
+    Date.now() - startedAt,
+    await starterAudit()
+  );
+  await saveCatalogRecord(record);
+  if (record.fontAudit?.status !== "READY") {
+    return {
+      status: "FONT_ACTION_REQUIRED",
+      starterAudit: record.starterAudit,
+      fontAudit: record.fontAudit,
+      catalog: publicCatalog(record)
+    };
+  }
+  const aha = await runAhaDemo();
+  return {
+    status: "SETUP_COMPLETED",
+    starter,
+    aha,
+    catalog: aha.catalog
+  };
+}
+
 async function createOptionBoard(resolved) {
-  await figma.currentPage.loadAsync();
-  const createdSections = [];
-  const viewport = figma.viewport.center;
-  let sectionY = viewport.y;
+  const pages = await requireStarterPages();
+  const page = pages[OPTIONS_PAGE_NAME];
+  await page.loadAsync();
+  await figma.setCurrentPageAsync(page);
+  const project = projectSection(page, resolved.spec.project, "OPTIONS");
+  const createdGroups = [];
+  let groupY = 64;
 
   try {
     for (const group of resolved.groups) {
-      const section = figma.createSection();
-      section.name = `${group.source.screenId} — ${group.source.screenName} — OPTIONS`;
-      section.x = viewport.x;
-      section.y = sectionY;
-      figma.currentPage.appendChild(section);
-      createdSections.push(section);
+      const groupFrame = figma.createFrame();
+      groupFrame.name = `${group.source.screenId} — ${group.source.screenName} — OPTIONS`;
+      groupFrame.fills = [];
+      groupFrame.clipsContent = false;
+      project.appendChild(groupFrame);
+      groupFrame.x = 48;
+      groupFrame.y = groupY;
+      createdGroups.push(groupFrame);
 
       let optionX = 48;
       let maxHeight = 0;
@@ -1224,7 +1837,7 @@ async function createOptionBoard(resolved) {
         frame.setPluginData("screen-id", group.source.screenId);
         frame.setPluginData("option-id", option.source.optionId);
         frame.setPluginData("direction", option.source.direction);
-        section.appendChild(frame);
+        groupFrame.appendChild(frame);
         frame.x = optionX;
         frame.y = 64;
         if (option.backgroundStyle) {
@@ -1238,23 +1851,28 @@ async function createOptionBoard(resolved) {
         optionX += option.source.width + 64;
         maxHeight = Math.max(maxHeight, option.source.height);
       }
-      sectionResize(section, optionX, maxHeight + 128);
-      sectionY += maxHeight + 220;
+      groupFrame.resize(optionX, maxHeight + 128);
+      groupY += maxHeight + 192;
     }
   } catch (error) {
-    for (const section of createdSections) {
-      if (!section.removed) section.remove();
+    for (const group of createdGroups) {
+      if (!group.removed) group.remove();
     }
     throw error;
   }
 
-  const firstSection = createdSections[0];
-  figma.currentPage.selection = firstSection ? [firstSection] : [];
-  if (createdSections.length) {
-    figma.viewport.scrollAndZoomIntoView(createdSections);
+  const requiredWidth = createdGroups.reduce(
+    (width, group) => Math.max(width, group.x + group.width + 48),
+    1200
+  );
+  sectionResize(project, requiredWidth, Math.max(1200, groupY + 64));
+  const firstGroup = createdGroups[0];
+  figma.currentPage.selection = firstGroup ? [firstGroup] : [];
+  if (createdGroups.length) {
+    figma.viewport.scrollAndZoomIntoView(createdGroups);
   }
   figma.commitUndo();
-  return createdSections.map(section => ({ id: section.id, name: section.name }));
+  return createdGroups.map(group => ({ id: group.id, name: group.name }));
 }
 
 function selectedOptionFrame() {
@@ -1269,57 +1887,128 @@ function selectedOptionFrame() {
   return frame;
 }
 
-function getOrCreateCanonicalSection() {
-  const existing = figma.currentPage.children.find(
-    node => node.type === "SECTION" && node.name === "✅ CANONICAL SCREENS"
-  );
-  if (existing) return existing;
-  const section = figma.createSection();
-  section.name = "✅ CANONICAL SCREENS";
-  section.x = figma.viewport.center.x;
-  section.y = figma.viewport.center.y;
-  sectionResize(section, 1200, 1200);
-  figma.currentPage.appendChild(section);
-  return section;
-}
-
-function promoteSelected() {
-  const source = selectedOptionFrame();
-  const section = getOrCreateCanonicalSection();
-  const screenId = source.getPluginData("screen-id");
-  const duplicate = section.children.find(
-    node =>
-      node.type === "FRAME" &&
-      node.getPluginData(OPTION_ROLE_KEY) === CANONICAL_ROLE &&
-      node.getPluginData("screen-id") === screenId
-  );
-  if (duplicate) {
-    fail(
-      `Canonical screen ${screenId} đã tồn tại. Xóa/reject bản cũ có chủ đích trước khi promote lại.`
-    );
+function selectedOptionFramesForSpec(spec) {
+  validateSpecShape(spec);
+  const selection = figma.currentPage.selection;
+  if (!selection.length || selection.some(node => node.type !== "FRAME")) {
+    fail("Chọn một option FRAME cho mỗi screen trước khi duyệt.");
   }
-  const clone = source.clone();
-  clone.name = `✅ ${screenId} — ${source.name}`;
-  clone.setPluginData(OPTION_ROLE_KEY, CANONICAL_ROLE);
-  section.appendChild(clone);
-  const canonicalFrames = section.children.filter(node => node.type === "FRAME");
-  const index = canonicalFrames.indexOf(clone);
-  clone.x = 48 + (index % 2) * (clone.width + 64);
-  clone.y = 64 + Math.floor(index / 2) * (clone.height + 64);
-  const neededWidth = Math.max(1200, clone.x + clone.width + 48);
-  const neededHeight = Math.max(1200, clone.y + clone.height + 48);
-  sectionResize(section, neededWidth, neededHeight);
-  figma.currentPage.selection = [clone];
-  figma.viewport.scrollAndZoomIntoView([clone]);
-  figma.commitUndo();
-  return { id: clone.id, name: clone.name, sectionId: section.id };
+  const frames = selection;
+  if (
+    frames.some(
+      frame => frame.getPluginData(OPTION_ROLE_KEY) !== OPTION_ROLE
+    )
+  ) {
+    fail("Selection có frame không phải option do Bridge tạo.");
+  }
+  const projects = new Set(
+    frames.map(frame => frame.getPluginData("project"))
+  );
+  if (projects.size !== 1 || !projects.has(spec.project)) {
+    fail("Các option đã chọn phải thuộc cùng project trong design batch.");
+  }
+  const byScreen = new Map();
+  for (const frame of frames) {
+    const screenId = frame.getPluginData("screen-id");
+    if (byScreen.has(screenId)) {
+      fail(`Chỉ chọn một option cho screen ${screenId}.`);
+    }
+    byScreen.set(screenId, frame);
+  }
+  const expected = spec.screenGroups.map(group => group.screenId);
+  const missing = expected.filter(screenId => !byScreen.has(screenId));
+  const extra = [...byScreen.keys()].filter(
+    screenId => !expected.includes(screenId)
+  );
+  if (missing.length || extra.length) {
+    fail("Selection chưa khớp toàn bộ screen trong batch.", {
+      missing,
+      extra
+    });
+  }
+  return expected.map(screenId => byScreen.get(screenId));
 }
 
-function canonicalFramesByScreenId() {
-  const frames = figma.currentPage
+async function promoteOptionSources(sources, project) {
+  const pages = await requireStarterPages();
+  const page = pages[CANONICAL_PAGE_NAME];
+  await page.loadAsync();
+  const section = projectSection(page, project, "CANONICAL & PROTOTYPE");
+  const created = [];
+  for (const source of sources) {
+    const screenId = source.getPluginData("screen-id");
+    const duplicate = section.children.find(
+      node =>
+        node.type === "FRAME" &&
+        node.getPluginData(OPTION_ROLE_KEY) === CANONICAL_ROLE &&
+        node.getPluginData("screen-id") === screenId
+    );
+    if (duplicate) {
+      fail(
+        `Canonical screen ${screenId} đã tồn tại. Xóa/reject bản cũ có chủ đích trước khi promote lại.`
+      );
+    }
+    const clone = source.clone();
+    clone.name = `✅ ${screenId} — ${source.name}`;
+    clone.setPluginData(OPTION_ROLE_KEY, CANONICAL_ROLE);
+    section.appendChild(clone);
+    const canonicalFrames = section.children.filter(
+      node => node.type === "FRAME"
+    );
+    const index = canonicalFrames.indexOf(clone);
+    clone.x = 48 + (index % 2) * (clone.width + 64);
+    clone.y = 64 + Math.floor(index / 2) * (clone.height + 64);
+    created.push(clone);
+  }
+  await figma.setCurrentPageAsync(page);
+  const neededWidth = Math.max(
+    1200,
+    ...created.map(clone => clone.x + clone.width + 48)
+  );
+  const neededHeight = Math.max(
+    1200,
+    ...created.map(clone => clone.y + clone.height + 48)
+  );
+  sectionResize(section, neededWidth, neededHeight);
+  figma.currentPage.selection = created;
+  figma.viewport.scrollAndZoomIntoView(created);
+  figma.commitUndo();
+  return {
+    frames: created.map(clone => ({ id: clone.id, name: clone.name })),
+    sectionId: section.id
+  };
+}
+
+async function promoteSelected() {
+  const source = selectedOptionFrame();
+  const project = source.getPluginData("project");
+  const result = await promoteOptionSources([source], project);
+  return { ...result.frames[0], sectionId: result.sectionId };
+}
+
+async function approveAndBuild(spec) {
+  const sources = selectedOptionFramesForSpec(spec);
+  const promoted = await promoteOptionSources(sources, spec.project);
+  const prototype = await wireCanonicalPrototype(spec);
+  return {
+    status: "APPROVED_AND_PROTOTYPED",
+    project: spec.project,
+    promoted,
+    prototype
+  };
+}
+
+async function canonicalFramesByScreenId(project) {
+  const pages = await requireStarterPages();
+  const page = pages[CANONICAL_PAGE_NAME];
+  await page.loadAsync();
+  await figma.setCurrentPageAsync(page);
+  const frames = page
     .findAllWithCriteria({ types: ["FRAME"] })
     .filter(
-      node => node.getPluginData(OPTION_ROLE_KEY) === CANONICAL_ROLE
+      node =>
+        node.getPluginData(OPTION_ROLE_KEY) === CANONICAL_ROLE &&
+        node.getPluginData("project") === project
     );
   const map = new Map();
   for (const frame of frames) {
@@ -1387,7 +2076,7 @@ async function wireCanonicalPrototype(spec) {
   validateSpecShape(spec);
   const edges = spec.prototype || [];
   if (!edges.length) fail("Spec chưa có prototype edges.");
-  const canonicalFrames = canonicalFramesByScreenId();
+  const canonicalFrames = await canonicalFramesByScreenId(spec.project);
   const requiredScreenIds = new Set();
   for (const edge of edges) {
     requiredScreenIds.add(edge.fromScreenId);
@@ -1448,6 +2137,8 @@ async function getEnvironment() {
     cacheStatus: cache.status,
     cacheGeneratedAt: cache.generatedAt,
     scanDurationMs: cache.scanDurationMs,
+    starterAudit: cache.starterAudit || (await starterAudit()),
+    ahaDemo: cache.ahaDemo || ahaDemoAudit(),
     counts: cache.counts
   };
 }
@@ -1688,9 +2379,33 @@ figma.ui.onmessage = async message => {
     if (message.type === "scan-catalog") {
       const startedAt = Date.now();
       const index = await buildCatalogIndex();
-      const record = catalogRecord(index, Date.now() - startedAt);
+      const record = catalogRecord(
+        index,
+        Date.now() - startedAt,
+        await starterAudit()
+      );
       await saveCatalogRecord(record);
       send("catalog-result", publicCatalog(record));
+      return;
+    }
+
+    if (message.type === "prepare-starter-kit") {
+      send("starter-kit-result", await prepareStarterKit());
+      return;
+    }
+
+    if (message.type === "complete-setup") {
+      send("complete-setup-result", await completeSetup());
+      return;
+    }
+
+    if (message.type === "run-aha-demo") {
+      send("aha-demo-result", await runAhaDemo());
+      return;
+    }
+
+    if (message.type === "reset-aha-demo") {
+      send("aha-reset-result", await resetAhaDemo());
       return;
     }
 
@@ -1742,7 +2457,7 @@ figma.ui.onmessage = async message => {
     }
 
     if (message.type === "promote") {
-      send("promote-result", promoteSelected());
+      send("promote-result", await promoteSelected());
       return;
     }
 
@@ -1750,6 +2465,14 @@ figma.ui.onmessage = async message => {
       send(
         "prototype-result",
         await wireCanonicalPrototype(message.spec)
+      );
+      return;
+    }
+
+    if (message.type === "approve-and-build") {
+      send(
+        "approve-and-build-result",
+        await approveAndBuild(message.spec)
       );
       return;
     }

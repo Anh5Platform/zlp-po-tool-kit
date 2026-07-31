@@ -18,6 +18,7 @@ SERVER = (
     / "server.mjs"
 )
 SERVER_NAME = "zlp-local-wireframe-intake"
+STATE_DIR = Path.home() / ".zlp-uiux-workflow" / "runtime" / "state"
 
 
 def parser() -> argparse.ArgumentParser:
@@ -53,6 +54,8 @@ def command_for(client: str, executable: str) -> list[str]:
             "--",
             node,
             str(SERVER),
+            "--state-dir",
+            str(STATE_DIR),
         ]
     if client == "claude":
         return [
@@ -65,8 +68,10 @@ def command_for(client: str, executable: str) -> list[str]:
             "--",
             node,
             str(SERVER),
+            "--state-dir",
+            str(STATE_DIR),
         ]
-    return [node, str(SERVER)]
+    return [node, str(SERVER), "--state-dir", str(STATE_DIR)]
 
 
 def checked_node() -> str:

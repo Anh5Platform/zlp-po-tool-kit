@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
 import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
 import process from "node:process";
 
 const HOST = "127.0.0.1";
@@ -9,14 +11,77 @@ const PORT = Number.parseInt(
   10
 );
 const MAX_BODY_BYTES = 24 * 1024 * 1024;
+const MAX_CATALOG_BYTES = 96 * 1024 * 1024;
 const MAX_SCREENS = 24;
 const PROTOCOL_VERSION = "2025-06-18";
 const SUPPORTED_PROTOCOL_VERSIONS = new Set([
   "2025-06-18",
   "2024-11-05"
 ]);
+const HTTP_ONLY = process.argv.includes("--http-only");
+const stateArgument = process.argv.indexOf("--state-dir");
+const STATE_DIR = path.resolve(
+  stateArgument >= 0 && process.argv[stateArgument + 1]
+    ? process.argv[stateArgument + 1]
+    : process.env.ZLP_UIUX_STATE_DIR || ".zlp-uiux-state"
+);
+const CATALOG_PATH = path.join(STATE_DIR, "po-kit-catalog.json");
+const OPTION_SPEC_PATH = path.join(STATE_DIR, "pending-option-spec.json");
 
 let snapshot = null;
+let catalog = null;
+
+function loadCatalog() {
+  try {
+    const value = JSON.parse(fs.readFileSync(CATALOG_PATH, "utf8"));
+    validateCatalog(value);
+    catalog = value;
+  } catch (error) {
+    if (error && error.code !== "ENOENT") {
+      process.stderr.write(
+        `[zlp-local-wireframe-intake] catalog ignored: ${error.message}\n`
+      );
+    }
+  }
+}
+
+function saveCatalog(value) {
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  const temporary = `${CATALOG_PATH}.tmp-${process.pid}`;
+  fs.writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  fs.renameSync(temporary, CATALOG_PATH);
+}
+
+function validateOptionSpec(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Option spec phải là JSON object.");
+  }
+  if (value.version !== 2 || typeof value.project !== "string") {
+    throw new Error("Option spec cần version=2 và project.");
+  }
+  if (!Array.isArray(value.screenGroups) || value.screenGroups.length === 0) {
+    throw new Error("Option spec cần ít nhất một screen group.");
+  }
+}
+
+function saveOptionSpec(value) {
+  validateOptionSpec(value);
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  const temporary = `${OPTION_SPEC_PATH}.tmp-${process.pid}`;
+  fs.writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  fs.renameSync(temporary, OPTION_SPEC_PATH);
+}
+
+function loadOptionSpec() {
+  try {
+    const value = JSON.parse(fs.readFileSync(OPTION_SPEC_PATH, "utf8"));
+    validateOptionSpec(value);
+    return value;
+  } catch (error) {
+    if (error && error.code === "ENOENT") return null;
+    throw error;
+  }
+}
 
 function writeRpc(message) {
   process.stdout.write(`${JSON.stringify(message)}\n`);
@@ -74,6 +139,118 @@ function snapshotStatus() {
   };
 }
 
+function installationStatus() {
+  const fontAudit = catalog?.fontAudit || {
+    status: "NOT_SCANNED",
+    required: [],
+    missing: []
+  };
+  const starterAudit = catalog?.starterAudit || {
+    status: "NOT_SCANNED",
+    pageCount: null,
+    maxPages: 3,
+    requiredPages: [
+      "00 — PO KIT",
+      "01 — OPTIONS",
+      "02 — CANONICAL & PROTOTYPE"
+    ],
+    missingPages: [],
+    extraPages: []
+  };
+  const ahaDemo = catalog?.ahaDemo || {
+    status: "REQUIRED",
+    completedAt: null
+  };
+  const foundationReady =
+    Boolean(catalog) &&
+    fontAudit.status === "READY" &&
+    starterAudit.status === "READY";
+  const ready = foundationReady && ahaDemo.status === "COMPLETED";
+  return {
+    status: ready
+      ? "READY"
+      : foundationReady
+        ? "AHA_REQUIRED"
+        : "SETUP_REQUIRED",
+    kit: catalog
+      ? {
+          fileName: catalog.fileName,
+          version: catalog.kitVersion,
+          generatedAt: catalog.generatedAt
+        }
+      : null,
+    catalog: catalog
+      ? {
+          componentSets: catalog.componentSets.length,
+          components: catalog.components.length,
+          textStyles: catalog.textStyles.length,
+          paintStyles: catalog.paintStyles.length
+        }
+      : null,
+    fontAudit,
+    starterAudit,
+    ahaDemo,
+    next: ready
+      ? "Cài đặt hoàn tất. Agent có thể bắt đầu hỏi thông tin project."
+      : foundationReady
+        ? "Trong Bridge, bấm Hoàn tất cài đặt để chạy Aha demo."
+      : catalog && starterAudit.status !== "READY"
+        ? "PO Kit chưa đạt cấu trúc Figma Starter 3-page. Dùng release kit đã được maintainer chuẩn hóa."
+        : catalog
+          ? "Font audit chưa READY. Cài font còn thiếu, mở lại Figma và bấm Hoàn tất cài đặt."
+        : "Mở PO Prototype Kit trong Figma, chạy ZaloPay PO UIUX Bridge và bấm Hoàn tất cài đặt."
+  };
+}
+
+function compactCatalogItem(kind, item) {
+  return {
+    kind,
+    name: item.name,
+    ...(item.ref ? { ref: item.ref } : {}),
+    ...(item.path ? { path: item.path } : {}),
+    ...(item.textSlots ? { textSlots: item.textSlots } : {}),
+    ...(item.componentProperties
+      ? { componentProperties: item.componentProperties }
+      : {})
+  };
+}
+
+function searchCatalog(queries, limit) {
+  if (!catalog) {
+    throw new Error(
+      "PO Kit catalog chưa sẵn sàng. Hoàn tất installation gate trước."
+    );
+  }
+  const terms = queries.map(value => value.trim().toLowerCase()).filter(Boolean);
+  const inventory = [
+    ...catalog.componentSets.map(item =>
+      compactCatalogItem("componentSet", item)
+    ),
+    ...catalog.components.map(item => compactCatalogItem("component", item)),
+    ...catalog.textStyles.map(item => compactCatalogItem("textStyle", item)),
+    ...catalog.paintStyles.map(item => compactCatalogItem("paintStyle", item)),
+    ...catalog.effectStyles.map(item => compactCatalogItem("effectStyle", item)),
+    ...catalog.gridStyles.map(item => compactCatalogItem("gridStyle", item))
+  ];
+  return inventory
+    .map(item => {
+      const haystack = JSON.stringify(item).toLowerCase();
+      const score = terms.reduce(
+        (total, term) => total + (haystack.includes(term) ? 1 : 0),
+        0
+      );
+      return { item, score };
+    })
+    .filter(result => result.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.item.name.localeCompare(b.item.name)
+    )
+    .slice(0, limit)
+    .map(result => result.item);
+}
+
 function requireSnapshot() {
   if (!snapshot) {
     throw new Error(
@@ -95,6 +272,31 @@ function findScreen(screenId) {
 }
 
 const tools = [
+  {
+    name: "uiux_installation_status",
+    description:
+      "Installation gate bắt buộc. Gọi trước mọi câu hỏi hoặc thao tác project; chỉ bắt đầu project khi status là READY.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false }
+  },
+  {
+    name: "search_po_kit_catalog",
+    description:
+      "Tìm compact component/style records trong PO Prototype Kit local; không nạp toàn bộ catalog vào context.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        queries: {
+          type: "array",
+          minItems: 1,
+          maxItems: 5,
+          items: { type: "string", minLength: 1 }
+        },
+        limit: { type: "integer", minimum: 1, maximum: 30, default: 12 }
+      },
+      required: ["queries"],
+      additionalProperties: false
+    }
+  },
   {
     name: "wireframe_intake_status",
     description:
@@ -167,6 +369,25 @@ const tools = [
 
 function callTool(name, args = {}) {
   switch (name) {
+    case "uiux_installation_status":
+      return textContent(installationStatus());
+    case "search_po_kit_catalog": {
+      if (
+        !Array.isArray(args.queries) ||
+        args.queries.length < 1 ||
+        args.queries.length > 5
+      ) {
+        return toolError("queries phải có từ 1 tới 5 chuỗi tìm kiếm.");
+      }
+      const limit = Number.isInteger(args.limit)
+        ? Math.min(30, Math.max(1, args.limit))
+        : 12;
+      return textContent({
+        queries: args.queries,
+        results: searchCatalog(args.queries, limit),
+        limit
+      });
+    }
     case "wireframe_intake_status":
       return textContent(snapshotStatus());
     case "list_wireframe_screens": {
@@ -248,10 +469,10 @@ async function handleRpc(message) {
         capabilities: { tools: { listChanged: false } },
         serverInfo: {
           name: "zlp-local-wireframe-intake",
-          version: "1.0.0"
+          version: "1.1.0"
         },
         instructions:
-          "Read only the smallest relevant screen slice. Ask the PO to sync again when status is EMPTY or the Figma selection changed."
+          "Call uiux_installation_status first. Do not begin a product project until it returns READY. Read only the smallest relevant catalog or screen slice."
       });
       return;
     }
@@ -280,21 +501,23 @@ async function handleRpc(message) {
 }
 
 let stdinBuffer = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", chunk => {
-  stdinBuffer += chunk;
-  while (stdinBuffer.includes("\n")) {
-    const newline = stdinBuffer.indexOf("\n");
-    const line = stdinBuffer.slice(0, newline).trim();
-    stdinBuffer = stdinBuffer.slice(newline + 1);
-    if (!line) continue;
-    try {
-      void handleRpc(JSON.parse(line));
-    } catch (error) {
-      rpcError(null, -32700, "Parse error");
+if (!HTTP_ONLY) {
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", chunk => {
+    stdinBuffer += chunk;
+    while (stdinBuffer.includes("\n")) {
+      const newline = stdinBuffer.indexOf("\n");
+      const line = stdinBuffer.slice(0, newline).trim();
+      stdinBuffer = stdinBuffer.slice(newline + 1);
+      if (!line) continue;
+      try {
+        void handleRpc(JSON.parse(line));
+      } catch (error) {
+        rpcError(null, -32700, "Parse error");
+      }
     }
-  }
-});
+  });
+}
 
 function allowedOrigin(request) {
   const origin = request.headers.origin;
@@ -313,7 +536,7 @@ function writeJson(response, statusCode, value) {
     "Cache-Control": "no-store",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
     "X-Content-Type-Options": "nosniff"
   });
   response.end(body);
@@ -367,6 +590,47 @@ function validateSnapshot(value) {
   }
 }
 
+function validateCatalog(value) {
+  if (!value || typeof value !== "object" || value.catalogVersion !== 2) {
+    throw new Error("Catalog version không hợp lệ.");
+  }
+  for (const key of [
+    "componentSets",
+    "components",
+    "textStyles",
+    "paintStyles",
+    "effectStyles",
+    "gridStyles"
+  ]) {
+    if (!Array.isArray(value[key])) {
+      throw new Error(`Catalog thiếu array ${key}.`);
+    }
+  }
+  if (
+    !value.fontAudit ||
+    !["READY", "MISSING"].includes(value.fontAudit.status) ||
+    !Array.isArray(value.fontAudit.required) ||
+    !Array.isArray(value.fontAudit.missing)
+  ) {
+    throw new Error("Catalog thiếu fontAudit hợp lệ.");
+  }
+  if (
+    !value.starterAudit ||
+    !["READY", "MIGRATION_REQUIRED"].includes(value.starterAudit.status) ||
+    !Array.isArray(value.starterAudit.requiredPages) ||
+    !Array.isArray(value.starterAudit.missingPages) ||
+    !Array.isArray(value.starterAudit.extraPages)
+  ) {
+    throw new Error("Catalog thiếu starterAudit hợp lệ.");
+  }
+  if (
+    !value.ahaDemo ||
+    !["REQUIRED", "COMPLETED"].includes(value.ahaDemo.status)
+  ) {
+    throw new Error("Catalog thiếu ahaDemo status hợp lệ.");
+  }
+}
+
 const httpServer = http.createServer((request, response) => {
   if (!allowedOrigin(request)) {
     writeJson(response, 403, { status: "ERROR", message: "Origin bị từ chối." });
@@ -377,10 +641,48 @@ const httpServer = http.createServer((request, response) => {
     return;
   }
   if (request.method === "GET" && request.url === "/status") {
-    writeJson(response, 200, snapshotStatus());
+    writeJson(response, 200, {
+      ...snapshotStatus(),
+      installation: installationStatus()
+    });
     return;
   }
-  if (request.method !== "POST" || request.url !== "/snapshot") {
+  if (request.method === "GET" && request.url === "/option-spec") {
+    try {
+      const value = loadOptionSpec();
+      if (!value) {
+        writeJson(response, 404, {
+          status: "EMPTY",
+          message: "Chưa có design batch đang chờ."
+        });
+      } else {
+        writeJson(response, 200, value);
+      }
+    } catch (error) {
+      writeJson(response, 500, {
+        status: "ERROR",
+        message: error && error.message ? error.message : String(error)
+      });
+    }
+    return;
+  }
+  if (request.method === "DELETE" && request.url === "/option-spec") {
+    try {
+      fs.rmSync(OPTION_SPEC_PATH, { force: true });
+      writeJson(response, 200, { status: "CLEARED" });
+    } catch (error) {
+      writeJson(response, 500, {
+        status: "ERROR",
+        message: error && error.message ? error.message : String(error)
+      });
+    }
+    return;
+  }
+  const isSnapshot = request.method === "POST" && request.url === "/snapshot";
+  const isCatalog = request.method === "POST" && request.url === "/catalog";
+  const isOptionSpec =
+    request.method === "POST" && request.url === "/option-spec";
+  if (!isSnapshot && !isCatalog && !isOptionSpec) {
     writeJson(response, 404, { status: "ERROR", message: "Not found" });
     return;
   }
@@ -388,9 +690,10 @@ const httpServer = http.createServer((request, response) => {
   let size = 0;
   let tooLarge = false;
   const chunks = [];
+  const bodyLimit = isCatalog ? MAX_CATALOG_BYTES : MAX_BODY_BYTES;
   request.on("data", chunk => {
     size += chunk.length;
-    if (size > MAX_BODY_BYTES) {
+    if (size > bodyLimit) {
       tooLarge = true;
       return;
     }
@@ -400,19 +703,38 @@ const httpServer = http.createServer((request, response) => {
     if (tooLarge) {
       writeJson(response, 413, {
         status: "ERROR",
-        message: "Snapshot vượt giới hạn 24 MiB."
+        message: isCatalog
+          ? "Catalog vượt giới hạn 96 MiB."
+          : "Snapshot vượt giới hạn 24 MiB."
       });
       return;
     }
     try {
       const next = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-      validateSnapshot(next);
-      snapshot = next;
-      writeJson(response, 200, {
-        status: "SYNCED",
-        screenCount: snapshot.screens.length,
-        source: snapshot.source
-      });
+      if (isCatalog) {
+        validateCatalog(next);
+        saveCatalog(next);
+        catalog = next;
+        writeJson(response, 200, {
+          status: "CATALOG_SYNCED",
+          installation: installationStatus()
+        });
+      } else if (isOptionSpec) {
+        saveOptionSpec(next);
+        writeJson(response, 200, {
+          status: "OPTION_SPEC_QUEUED",
+          project: next.project,
+          screenCount: next.screenGroups.length
+        });
+      } else {
+        validateSnapshot(next);
+        snapshot = next;
+        writeJson(response, 200, {
+          status: "SYNCED",
+          screenCount: snapshot.screens.length,
+          source: snapshot.source
+        });
+      }
     } catch (error) {
       writeJson(response, 400, {
         status: "ERROR",
@@ -429,6 +751,7 @@ httpServer.on("error", error => {
   process.exitCode = 1;
 });
 
+loadCatalog();
 httpServer.listen(PORT, HOST, () => {
   process.stderr.write(
     `[zlp-local-wireframe-intake] ready at http://${HOST}:${PORT}\n`
@@ -441,11 +764,13 @@ function shutdown() {
 
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
-process.stdin.on("end", shutdown);
-process.stdout.on("error", error => {
-  if (error && error.code === "EPIPE") {
-    shutdown();
-    return;
-  }
-  throw error;
-});
+if (!HTTP_ONLY) {
+  process.stdin.on("end", shutdown);
+  process.stdout.on("error", error => {
+    if (error && error.code === "EPIPE") {
+      shutdown();
+      return;
+    }
+    throw error;
+  });
+}

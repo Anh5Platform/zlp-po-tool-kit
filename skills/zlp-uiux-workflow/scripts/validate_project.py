@@ -91,6 +91,12 @@ def main() -> int:
         if not isinstance(maximum_batch, int) or not 1 <= maximum_batch <= 4:
             errors.append("workflow.maximumScreensPerBatch must be 1..4")
         sources = config.get("sources", {})
+        archive = sources.get("wireframeArchive", "")
+        index_path = sources.get("wireframeIndex", "")
+        if archive and not isinstance(archive, str):
+            errors.append("sources.wireframeArchive must be a string path")
+        if index_path and not isinstance(index_path, str):
+            errors.append("sources.wireframeIndex must be a string path")
         reference_urls = sources.get("uxdReferenceUrls", [])
         if "uxdReferenceUrls" not in sources:
             warnings.append("sources.uxdReferenceUrls missing; treated as empty")
@@ -127,8 +133,18 @@ def main() -> int:
             if not isinstance(ds.get(key), list):
                 errors.append(f"designSystem.{key} must be a list")
         if stage in {"3.5-optioning", "4-production", "5-handoff", "complete"}:
+            if not index_path and not sources.get("wireframeUrl"):
+                warnings.append(
+                    "canonical wireframe source is not recorded in "
+                    "sources.wireframeIndex or sources.wireframeUrl"
+                )
+            if figma_mode == "free-local-kit" and not ds.get("componentCatalog"):
+                warnings.append("free-local-kit component catalog is not recorded")
             if figma_mode == "free-local-kit" and not ds.get("kitVersion"):
-                warnings.append("free-local-kit mode has no kitVersion")
+                warnings.append(
+                    "kitVersion is UNSTAMPED; provenance warning only when "
+                    "the local catalog resolves"
+                )
             if figma_mode == "workspace-library" and not ds.get("componentLibraries"):
                 warnings.append("workspace-library component allowlist is empty")
         if stage in {"4-production", "5-handoff", "complete"}:

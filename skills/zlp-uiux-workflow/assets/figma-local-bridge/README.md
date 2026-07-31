@@ -15,41 +15,47 @@ canonical.
 
 ## Cài đặt
 
-1. Dùng Figma Desktop, mở file project chứa PO Prototype Kit.
-2. Chọn **Plugins → Development → Import plugin from manifest**.
-3. Chọn file `manifest.json` trong thư mục này.
-4. Chạy **ZaloPay PO UIUX Bridge**.
+1. Trên Figma Web, mở canonical Design System và chọn **Duplicate to Drafts**.
+2. Agent chạy `scripts/bootstrap.py --client auto --apply --open`; source được
+   copy vào thư mục local ổn định và manifest được reveal.
+3. Trong bản duplicate, chọn **Open in desktop app**. Nếu không mở được, cài
+   [Figma Desktop](https://www.figma.com/downloads/) rồi thử lại.
+4. Chọn **Plugins → Development → Import plugin from manifest**.
+5. Chọn file `manifest.json` vừa được reveal.
+6. Chạy **ZaloPay PO UIUX Bridge**.
+7. Bấm **Hoàn tất cài đặt**. Bridge tự Setup 3-page, scan catalog, audit font
+   và chạy Aha demo.
+
+Không build plugin và không copy code. Figma không có API duplicate file hoặc
+cài Development Plugin, nên trên máy mới PO chỉ xác nhận Duplicate to Drafts,
+mở bản duplicate bằng Desktop và chọn manifest một lần.
+
+`kitVersion=UNSTAMPED` chỉ là warning provenance. Nếu Scan tạo catalog và các
+component/style được resolve chính xác, Stage 3.5 được tiếp tục; không yêu cầu
+một file Prototype Kit khác.
 
 Plugin không đọc token và không gửi dữ liệu tới Internet. Network allowlist chỉ
 có `http://127.0.0.1:3847`, là Local Intake chạy trên chính máy PO.
 
 ## Luồng sử dụng
 
-1. Agent hướng dẫn cài Local Intake một lần bằng
-   `scripts/setup_local_wireframe_intake.py`; restart AI client.
-2. Trong Figma, chọn một hoặc nhiều screen frames, hoặc một section có screen
-   frames trực tiếp bên trong.
-3. Bấm **Sync selected wireframes to agent**. Agent gọi
-   `list_wireframe_screens`, rồi chỉ đọc outline/preview của state family đang
-   xử lý. Không export PDF/PNG thủ công.
-4. Bấm **Scan / Refresh PO Kit** một lần. Chỉ scan lại khi kit thay đổi.
-5. Bấm **Download catalog** và lưu file local. Không paste toàn bộ JSON vào chat.
-6. Agent query lát nhỏ bằng:
+1. Bootstrap cài Fast Mode relay; không cần restart AI client.
+2. PO attach Stitch ZIP vào agent. Agent ingest và query catalog cache:
 
    ```bash
    python3 ../../scripts/query_component_catalog.py <catalog.json> \
      --search button --search progress --limit 30
    ```
 
-7. Agent trả về `option-spec.json` theo `spec.schema.json`.
-8. Mở JSON trong plugin, bấm **Validate**.
-9. Chỉ khi toàn bộ component/style resolve chính xác, bấm
-   **Create option board**.
-10. Review option A/B/C. Chọn đúng một top-level option frame và bấm
-   **Promote selected**, hoặc kéo cả frame tới vùng canonical.
-11. Sau khi promote đủ canonical screens, bấm **Wire prototype**. Bridge nối các
-   reaction trong spec; PO chỉ cần đặt selected entry frame làm flow starting
+3. Agent tạo `option-spec` v2 và chạy `queue_option_spec.py`.
+4. PO bấm **Tạo design options**. Bridge tự fetch, validate và tạo board.
+5. PO chọn đúng một top-level option frame cho mỗi screen.
+6. PO bấm **Duyệt lựa chọn & tạo prototype**. Bridge promote toàn bộ lựa chọn,
+   sau đó nối interaction. PO chỉ đặt selected entry frame làm flow starting
    point trong Prototype panel.
+
+Live-sync Figma là Advanced: bật MCP, chọn frames và bấm Sync. Đây không phải
+đường mặc định.
 
 ## Strict mode
 
@@ -71,6 +77,9 @@ có `http://127.0.0.1:3847`, là Local Intake chạy trên chính máy PO.
   `ambiguous` và có `ref` + `path`; spec phải dùng `ref` chính xác. Bridge không
   tự chọn một bản bất kỳ.
 - Apply tạo một board mới; không sửa hoặc xóa screen cũ.
+- Runtime chỉ chấp nhận đúng ba page
+  `00 — PO KIT`, `01 — OPTIONS`, `02 — CANONICAL & PROTOTYPE`; không tạo page
+  thứ tư.
 
 ## Giới hạn MVP
 
@@ -88,6 +97,8 @@ có `http://127.0.0.1:3847`, là Local Intake chạy trên chính máy PO.
   vì fallback hoặc tự chế.
 - Hỗ trợ `ON_CLICK`/`AFTER_TIMEOUT` và
   `NAVIGATE`/`OVERLAY`/`BACK`/`CLOSE`/`URL`.
+- Không hỗ trợ variable conditions/expressions; đây là chủ đích để prototype
+  chạy trên Figma Starter.
 - Figma Plugin API không expose setter cho flow starting point; Bridge select
   entry frame để PO đặt starting point bằng một thao tác trong Prototype panel.
 - Kit version được đọc từ shared plugin data nếu Library Owner đã stamp; nếu

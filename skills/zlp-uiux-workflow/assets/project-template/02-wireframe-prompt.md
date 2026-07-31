@@ -18,6 +18,15 @@
 | Version | Tool | Date | Change |
 |---|---|---|---|
 
+## Run and return
+
+1. Open [Google Stitch](https://stitch.withgoogle.com/) and paste the approved
+   prompt.
+2. Review/edit all static screens and related states. Do not wire a prototype.
+3. In Stitch choose **More → Download** (`Shift + D`).
+4. Keep the downloaded ZIP intact and attach it to Claude/Codex. Do not send a
+   Stitch URL unless live collaboration is explicitly required.
+
 ## Prototype boundary
 
 This artifact requests static wireframes and a state library only. Interactive

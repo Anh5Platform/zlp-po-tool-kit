@@ -11,8 +11,8 @@ Created: {{DATE}}
 | Design System | READY | Canonical package URL | Duplicate to Drafts |
 | UXD reference URLs | UNKNOWN |  | Add URL list; no metadata |
 | PO Prototype Kit | UNKNOWN |  | Version/checksum |
-| Local Figma bridge | UNKNOWN |  | Required for free automation |
-| Local Wireframe Intake | UNKNOWN |  | Setup/restart/sync if no connector |
+| Local Figma bridge | UNKNOWN |  | Bootstrap, then import revealed manifest once |
+| Local Wireframe Intake | OPTIONAL |  | Bootstrap for optional Figma live-sync |
 | Figma MCP | OPTIONAL |  | Required for workspace mode |
 | Live component library | OPTIONAL |  | Workspace mode only |
 | Wireframe tool/source | UNKNOWN |  |  |
@@ -27,8 +27,9 @@ Created: {{DATE}}
 ## Design inputs
 
 - UXD reference URLs:
-- Wireframe URL:
-- Wireframe read path: Figma connector / Local Intake / fallback
+- Wireframe ZIP/index:
+- Wireframe URL (optional live source only):
+- Wireframe read path: attached ZIP / Figma connector / Local Intake
 - Local Intake syncedAt:
 
 ## Data and security

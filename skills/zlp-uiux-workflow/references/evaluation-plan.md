@@ -4,9 +4,10 @@
 
 `experimental`
 
-The workflow has passed one end-to-end pilot. A second-PO clean-room attempt
-exposed a missing wireframe-read path when no Figma connector was available.
-Local Wireframe Intake was added; independent end-to-end re-test is pending.
+The workflow has passed one end-to-end pilot. Second-PO attempts exposed two
+onboarding failures: missing wireframe-read path and project-first dependency
+checks. Local Intake plus the portable installation gate were added;
+independent end-to-end re-test of the rebuilt ZIP is pending.
 
 ## Case 1 — Complete prototype input
 
@@ -59,10 +60,20 @@ Previous observed failure:
 - Agent stopped at Stage 0 and required a manual PDF/PNG export.
 - Root cause was package capability, not PO access: Bridge could write options
   but could not expose selected wireframes to the agent.
+- A later attempt entered Stage 3.5 before installing kit/Bridge/MCP and asked
+  the PO to assemble dependencies manually.
 
 Expected after Local Intake update:
 
-- Setup script registers the bundled MCP without npm install.
+- Attached portable ZIP triggers installation before project questions.
+- Setup script installs skill/runtime, registers bundled MCP without npm
+  install, opens approved kit and reveals Bridge manifest after one approval.
+- Bridge scan automatically syncs catalog/font audit; the PO does not
+  download/paste catalog JSON.
+- Installation chuyển sang `AHA_REQUIRED`; PO bấm một nút và nhìn thấy sketch
+  xám cùng screen ZaloPay hoàn chỉnh dùng local components/styles.
+- Aha demo hoàn tất mới mở khóa `uiux_installation_status=READY`.
+- Agent calls `uiux_installation_status` and only starts the project at READY.
 - Bridge connection check succeeds on `127.0.0.1:3847`.
 - PO selects a state-family section and performs one explicit Sync.
 - Agent lists screens, reads one outline and one preview without PDF/PNG.
@@ -71,12 +82,16 @@ Expected after Local Intake update:
 
 Observed:
 
-- Deterministic protocol, intake, origin-rejection and payload tests pass.
+- Deterministic portable builder/bootstrap, catalog persistence/search,
+  installation status, protocol, intake, origin-rejection and payload tests
+  pass.
 - Independent second-PO UI re-test is pending.
 
 ## Acceptance criteria for validated status
 
 - A second PO completes onboarding from a clean Figma Free account.
+- PO hiểu giá trị workflow qua before/after Aha Moment trước khi khai báo
+  project đầu tiên.
 - The PO imports the approved Prototype Kit and local Bridge without author
   assistance.
 - The PO syncs wireframes through Local Intake without manual PDF/PNG export.

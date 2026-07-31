@@ -9,24 +9,21 @@ graph chỉ là specification đầu vào cho Step 4.
 1. Đọc `step-3-5-spec.md`.
 2. Đọc `product-design-principles.md`; chọn principle liên quan theo state
    family, không áp toàn bộ checklist lên mọi screen.
-3. Xác nhận canonical screen set, source wireframe, file Figma riêng và Figma
-   mode.
-   - Ưu tiên official Figma connector.
-   - Nếu connector unavailable, kiểm tra Local Intake `READY`, list screens và
-     đọc đúng state-family outline/preview. Không yêu cầu PDF/PNG.
+3. Xác nhận canonical screen set đã ingest từ Stitch ZIP, file Figma riêng và
+   Figma mode. Chỉ dùng connector/Local Intake nếu PO chủ động chọn live-sync.
 4. Với `free-local-kit`, kiểm tra local kit version/components. Với
    `workspace-library`, kiểm tra live library. Không suy luận từ tên hoặc
    screenshot.
 5. Review theo state family, không review từng frame cô lập.
-6. Với `free-local-kit`, yêu cầu catalog JSON từ nút **Scan PO Kit** của Local
-   Bridge. Catalog là evidence bắt buộc để sinh option-spec.
+6. Với `free-local-kit`, Bridge đã lưu catalog trong installation gate. Query
+   lát nhỏ từ catalog cache theo từng region/UI noun. Catalog là evidence bắt
+   buộc để sinh option-spec; không yêu cầu PO download hoặc attach JSON.
 7. Đọc mọi URL trong `sources.uxdReferenceUrls` như design UXD đã chốt để
    release. Tóm tắt precedent riêng của project và cho PO confirm; không yêu
    cầu metadata cho từng link. Dùng reference để diễn giải universal principle
    trong product context, không tạo hệ principle khác.
 
-Không đưa toàn bộ catalog vào prompt. Lưu file JSON local rồi query theo từng
-state family:
+Không đưa toàn bộ catalog vào prompt. Mặc định query lát nhỏ từ cache. Script:
 
 ```bash
 python3 <skill-dir>/scripts/query_component_catalog.py <catalog.json> \
@@ -98,15 +95,17 @@ Không tạo option bằng cách duplicate rồi chỉ đổi tên hoặc đổi
    master component.
 4. Mỗi screen group có 2–3 option; option A sát wireframe, B/C khác biệt có chủ
    đích.
-5. Hướng dẫn PO mở JSON, Validate, rồi **Create option board**.
-6. Đọc/review output board trước approval.
+5. Agent chạy `scripts/queue_option_spec.py <option-spec.json>`.
+6. Hướng dẫn PO bấm **Tạo design options** trong Bridge; Bridge tự fetch,
+   validate và tạo board. PO không mở JSON và không bấm Validate.
+7. Đọc/review output board trước approval.
 
 Mỗi spec chỉ chứa một state family hoặc tối đa 4 screens. Dùng cùng component
 recipe cho element lặp lại; không gửi lại catalog hoặc rationale của batch đã
 approve.
 
-Không yêu cầu PO drag từng local instance. PO chỉ drag nguyên option UI đã tạo
-hoặc dùng Promote sau khi quyết định.
+Không yêu cầu PO drag từng local instance. PO chọn đúng một top-level option
+frame cho mỗi screen rồi bấm **Duyệt lựa chọn & tạo prototype**.
 
 ## Pass D — State-family review
 

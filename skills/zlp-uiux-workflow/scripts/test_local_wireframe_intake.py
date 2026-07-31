@@ -8,6 +8,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -80,8 +81,9 @@ def main() -> int:
     port = free_port()
     environment = os.environ.copy()
     environment["ZLP_WIREFRAME_INTAKE_PORT"] = str(port)
+    temporary = tempfile.TemporaryDirectory()
     process = subprocess.Popen(
-        ["node", str(SERVER)],
+        ["node", str(SERVER), "--state-dir", temporary.name],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -101,6 +103,7 @@ def main() -> int:
             raise AssertionError("HTTP intake không start trong 2 giây.")
 
         assert body["status"] == "EMPTY"
+        assert body["installation"]["status"] == "SETUP_REQUIRED"
         rpc = Rpc(process)
         initialized = rpc.call(
             "initialize", {"protocolVersion": "2025-06-18"}
@@ -109,6 +112,8 @@ def main() -> int:
         listed = rpc.call("tools/list")
         tool_names = {tool["name"] for tool in listed["tools"]}
         assert {
+            "uiux_installation_status",
+            "search_po_kit_catalog",
             "wireframe_intake_status",
             "list_wireframe_screens",
             "get_wireframe_screen_outline",
@@ -116,6 +121,137 @@ def main() -> int:
             "get_wireframe_state_family",
             "clear_wireframe_snapshot",
         } == tool_names
+
+        install_status = rpc.call(
+            "tools/call",
+            {"name": "uiux_installation_status", "arguments": {}},
+        )
+        assert "SETUP_REQUIRED" in install_status["content"][0]["text"]
+        catalog = {
+            "catalogVersion": 2,
+            "kitVersion": "2026.07",
+            "fileName": "PO Prototype Kit",
+            "generatedAt": "2026-07-31T00:00:00.000Z",
+            "fontAudit": {
+                "status": "READY",
+                "required": ["SF Pro Display/Regular"],
+                "missing": [],
+            },
+            "starterAudit": {
+                "status": "READY",
+                "pageCount": 3,
+                "maxPages": 3,
+                "requiredPages": [
+                    "00 — PO KIT",
+                    "01 — OPTIONS",
+                    "02 — CANONICAL & PROTOTYPE",
+                ],
+                "missingPages": [],
+                "extraPages": [],
+            },
+            "ahaDemo": {
+                "status": "REQUIRED",
+                "completedAt": None,
+            },
+            "componentSets": [
+                {
+                    "name": "Button/Large_48",
+                    "componentProperties": {"States": {"type": "VARIANT"}},
+                }
+            ],
+            "components": [],
+            "textStyles": [{"name": "Paragraph/Regular"}],
+            "paintStyles": [{"name": "Primary/V2 Blue"}],
+            "effectStyles": [],
+            "gridStyles": [],
+        }
+        catalog_status, catalog_result = http_json(
+            f"{base}/catalog",
+            method="POST",
+            payload=catalog,
+            origin="null",
+        )
+        assert catalog_status == 200
+        assert catalog_result["installation"]["status"] == "AHA_REQUIRED"
+        catalog["ahaDemo"] = {
+            "status": "COMPLETED",
+            "completedAt": "2026-07-31T00:01:00.000Z",
+        }
+        catalog_status, catalog_result = http_json(
+            f"{base}/catalog",
+            method="POST",
+            payload=catalog,
+            origin="null",
+        )
+        assert catalog_status == 200
+        assert catalog_result["installation"]["status"] == "READY"
+        ready = rpc.call(
+            "tools/call",
+            {"name": "uiux_installation_status", "arguments": {}},
+        )
+        assert '"status": "READY"' in ready["content"][0]["text"]
+        search = rpc.call(
+            "tools/call",
+            {
+                "name": "search_po_kit_catalog",
+                "arguments": {"queries": ["button"], "limit": 5},
+            },
+        )
+        assert "Button/Large_48" in search["content"][0]["text"]
+        option_spec = {
+            "version": 2,
+            "project": "Fast mode test",
+            "kitVersion": "2026.07",
+            "screenGroups": [
+                {
+                    "screenId": "S01",
+                    "screenName": "Intro",
+                    "options": [
+                        {
+                            "optionId": "A",
+                            "direction": "Faithful",
+                            "width": 390,
+                            "height": 844,
+                            "children": [],
+                        },
+                        {
+                            "optionId": "B",
+                            "direction": "Alternative",
+                            "width": 390,
+                            "height": 844,
+                            "children": [],
+                        },
+                    ],
+                }
+            ],
+            "prototype": [],
+        }
+        queued_status, queued = http_json(
+            f"{base}/option-spec",
+            method="POST",
+            payload=option_spec,
+            origin="null",
+        )
+        assert queued_status == 200
+        assert queued["status"] == "OPTION_SPEC_QUEUED"
+        pending_status, pending = http_json(
+            f"{base}/option-spec",
+            origin="null",
+        )
+        assert pending_status == 200
+        assert pending["project"] == "Fast mode test"
+        cleared_status, cleared_pending = http_json(
+            f"{base}/option-spec",
+            method="DELETE",
+            origin="null",
+        )
+        assert cleared_status == 200
+        assert cleared_pending["status"] == "CLEARED"
+        empty_status, _ = http_json(
+            f"{base}/option-spec",
+            origin="null",
+        )
+        assert empty_status == 404
 
         sample = {
             "version": 1,
@@ -220,6 +356,7 @@ def main() -> int:
         if process.returncode not in (0, -15):
             assert process.stderr is not None
             print(process.stderr.read(), file=sys.stderr)
+        temporary.cleanup()
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ Bring a real decision or task next. The skills are designed to surface evidence 
 | [`feature-evaluation`](skills/feature-evaluation/SKILL.md) | Assess a feature’s viability, risks, bugs, and batch priority signals before commitment. |
 | [`memo`](skills/memo/SKILL.md) | Prepare evidence-based proposals and decision memos for leadership. |
 | [`po-prototype-pipeline`](skills/po-prototype-pipeline/SKILL.md) | Turn a feature idea into a designer-ready interactive prototype package. |
-| [`zlp-uiux-workflow`](skills/zlp-uiux-workflow/SKILL.md) | Guide PO/PM work from idea or wireframe through UI review, prototype, and development hand-off. |
+| [`zlp-uiux-workflow`](skills/zlp-uiux-workflow/SKILL.md) | Turn an idea or Stitch ZIP into Design System options and an approved Figma prototype through a local Fast Mode bridge. |
 | [`ops-doc-builder`](skills/ops-doc-builder/SKILL.md) | Create, update, or verify operator-ready SOPs, runbooks, and launch communications. |
 | [`fetch-atlassian-data`](skills/fetch-atlassian-data/SKILL.md) | Analyse Jira velocity and tickets, then synthesise Confluence technical documentation using bundled Go tooling. |
 | [`connect-tableau-data`](skills/connect-tableau-data/SKILL.md) | Set up and use a local, read-only Tableau MCP connection. |

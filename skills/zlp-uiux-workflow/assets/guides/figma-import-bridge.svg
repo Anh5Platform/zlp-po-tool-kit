@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500">
+  <rect width="1200" height="500" fill="#F4F7FB"/>
+  <text x="60" y="72" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#0B1F33">Import Bridge một lần trong Figma Desktop</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="60" y="118" width="1080" height="286" rx="24" fill="#FFFFFF" stroke="#D7E1EC" stroke-width="2"/>
+    <rect x="104" y="166" width="250" height="76" rx="14" fill="#EDF4FF"/>
+    <text x="139" y="213" font-size="24" font-weight="700" fill="#0B1F33">Plugins</text>
+    <path d="M370 204 H420" stroke="#7F93A8" stroke-width="4"/>
+    <path d="M410 192 L424 204 L410 216" fill="none" stroke="#7F93A8" stroke-width="4"/>
+    <rect x="440" y="166" width="250" height="76" rx="14" fill="#EDF4FF"/>
+    <text x="474" y="213" font-size="24" font-weight="700" fill="#0B1F33">Development</text>
+    <path d="M706 204 H756" stroke="#7F93A8" stroke-width="4"/>
+    <path d="M746 192 L760 204 L746 216" fill="none" stroke="#7F93A8" stroke-width="4"/>
+    <rect x="776" y="166" width="320" height="76" rx="14" fill="#E9F9F1"/>
+    <text x="806" y="198" font-size="21" font-weight="700" fill="#087A4B">Import plugin from manifest…</text>
+    <text x="806" y="226" font-size="18" fill="#087A4B">Chọn manifest agent vừa mở</text>
+    <text x="104" y="304" font-size="22" fill="#0B1F33">Bridge và Local Intake đã được package bootstrap trước đó.</text>
+    <text x="104" y="342" font-size="20" fill="#4C6073">Figma không có API cài Development Plugin; thao tác này chỉ làm một lần trên mỗi máy.</text>
+    <text x="104" y="374" font-size="20" fill="#4C6073">Không build plugin, không copy code, không tự sửa Figma settings.</text>
+  </g>
+</svg>

@@ -12,6 +12,7 @@ wireframe intent.
    - `workspace-library`: official `figma-use` + `figma-generate-design`.
 4. Xác nhận kit version hoặc published library trước khi build.
 5. Không mutate nếu screen chưa `APPROVED`.
+6. Với `free-local-kit`, xác nhận đúng ba page chuẩn và `starterAudit=READY`.
 
 ## Build theo batch
 
@@ -50,10 +51,16 @@ Xử lý một state family hoặc tối đa 3–4 screens mỗi batch:
 
 Không tạo dead end ngoài terminal state có chủ đích.
 
-Với `free-local-kit`, encode graph trong `option-spec.prototype`, promote đủ
-canonical screens rồi chạy **Wire prototype** trong Local Bridge. Bridge select
-entry frame; PO chỉ đặt flow starting point trong Prototype panel vì Plugin API
-không có setter tương ứng.
+Với `free-local-kit`, encode graph trong `option-spec.prototype`. Sau khi PO
+chọn đúng một option cho mỗi screen, nút **Duyệt lựa chọn & tạo prototype**
+thực hiện tuần tự: validate selection → promote đủ canonical screens → wire
+prototype. Bridge select entry frame; PO chỉ đặt flow starting point trong
+Prototype panel vì Plugin API không có setter tương ứng.
+
+Chỉ dùng interaction cơ bản mà Figma Starter chạy được:
+`ON_CLICK`/`AFTER_TIMEOUT` và
+`NAVIGATE`/`OVERLAY`/`BACK`/`CLOSE`/`URL`. Không dùng variables,
+conditional actions hoặc expressions.
 
 ## QA và handoff
 
@@ -69,3 +76,8 @@ Chạy checklist sau từng batch và final pass. Ghi evidence vào
 - Deviations và owner decision.
 
 Chỉ promote option thành canonical screen sau khi batch QA pass.
+
+Figma Starter không có Dev Mode. Final handoff bắt buộc kèm
+`09-handoff.md`: screen/state map, component instance + property, text,
+spacing/layout, token/style, interaction và warning. Dev có thể inspect file
+bằng Design panel; tài liệu này là source bàn giao bổ sung, không chế lại token.

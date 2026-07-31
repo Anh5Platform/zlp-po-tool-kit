@@ -10,7 +10,7 @@
 
 ## 1. Inputs
 
-- Target Figma file/page.
+- Target PO Prototype Kit file và tên project Section.
 - Approved option decision rows.
 - Component recipe and interaction graph.
 - Library allowlist.
@@ -23,9 +23,11 @@
 
 1. Confirm approved option frame was created by Local Bridge.
 2. Confirm frame kit version/spec provenance and no hidden warning.
-3. Select the option and use **Promote selected option**.
+3. Xác nhận option nằm trong project Section trên `01 — OPTIONS`, rồi chọn đúng
+   một option cho mỗi screen.
 4. Verify promoted clone still contains local instances and has no detach.
-5. Promote đủ screens rồi chạy **Wire prototype** từ approved spec.
+5. Bấm **Duyệt lựa chọn & tạo prototype**; Bridge promote đủ screens rồi mới
+   wire từ approved spec.
 6. Đặt selected entry frame làm flow starting point trong Prototype panel.
 7. Do not expect live library updates or published component keys.
 
@@ -43,7 +45,8 @@ Không mutate trước khi component recipe resolve đủ hoặc warning đượ
 
 ## 3. Build
 
-- Dùng promoted frame trong `✅ CANONICAL SCREENS`; không rebuild option đã chọn.
+- Dùng promoted frame trong project Section trên
+  `02 — CANONICAL & PROTOTYPE`; không rebuild option đã chọn.
 - Assemble bằng imported instances.
 - Dùng Auto Layout cho quan hệ nội dung.
 - Dùng exposed text/boolean/variant properties.
@@ -67,6 +70,7 @@ Nếu `NOT FOUND`:
 - Preserve scroll position/data khi specification yêu cầu.
 - External link phải được verified/approved.
 - Kiểm tra reachability từ entry point.
+- Không dùng variable conditions/expressions trong `free-local-kit`.
 
 ## 5. Promotion
 
@@ -79,3 +83,5 @@ Option chỉ trở thành canonical khi:
 
 Giữ option frames làm evidence hoặc archive theo project policy; không sửa đè
 baseline trước approval.
+
+Với tài khoản Starter, xuất thêm `09-handoff.md` vì không có Dev Mode.

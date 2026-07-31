@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+  <rect width="1200" height="520" fill="#F4F7FB"/>
+  <text x="60" y="72" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#0B1F33">Đưa wireframe từ Stitch về Claude/Codex</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="60" y="120" width="320" height="300" rx="22" fill="#FFFFFF" stroke="#D7E1EC" stroke-width="2"/>
+    <circle cx="100" cy="158" r="22" fill="#0A66FF"/>
+    <text x="93" y="167" font-size="24" font-weight="700" fill="#FFFFFF">1</text>
+    <text x="132" y="167" font-size="25" font-weight="700" fill="#0B1F33">Mở project Stitch</text>
+    <rect x="92" y="220" width="256" height="58" rx="12" fill="#EDF4FF"/>
+    <text x="130" y="257" font-size="22" fill="#0B1F33">Toolbar → More ···</text>
+    <text x="92" y="325" font-size="20" fill="#4C6073">Không gửi URL cho agent.</text>
+    <text x="92" y="356" font-size="20" fill="#4C6073">Không cần cấp quyền login.</text>
+
+    <path d="M400 270 H442" stroke="#7F93A8" stroke-width="4"/>
+    <path d="M432 258 L446 270 L432 282" fill="none" stroke="#7F93A8" stroke-width="4"/>
+
+    <rect x="460" y="120" width="320" height="300" rx="22" fill="#FFFFFF" stroke="#D7E1EC" stroke-width="2"/>
+    <circle cx="500" cy="158" r="22" fill="#0A66FF"/>
+    <text x="493" y="167" font-size="24" font-weight="700" fill="#FFFFFF">2</text>
+    <text x="532" y="167" font-size="25" font-weight="700" fill="#0B1F33">Download toàn bộ</text>
+    <rect x="492" y="220" width="256" height="58" rx="12" fill="#E9F9F1"/>
+    <text x="529" y="257" font-size="22" font-weight="700" fill="#087A4B">Download  ⇧D</text>
+    <text x="492" y="325" font-size="20" fill="#4C6073">Giữ nguyên file ZIP.</text>
+    <text x="492" y="356" font-size="20" fill="#4C6073">Không giải nén thủ công.</text>
+
+    <path d="M800 270 H842" stroke="#7F93A8" stroke-width="4"/>
+    <path d="M832 258 L846 270 L832 282" fill="none" stroke="#7F93A8" stroke-width="4"/>
+
+    <rect x="860" y="120" width="280" height="300" rx="22" fill="#FFFFFF" stroke="#D7E1EC" stroke-width="2"/>
+    <circle cx="900" cy="158" r="22" fill="#0A66FF"/>
+    <text x="893" y="167" font-size="24" font-weight="700" fill="#FFFFFF">3</text>
+    <text x="932" y="167" font-size="25" font-weight="700" fill="#0B1F33">Attach ZIP</text>
+    <path d="M946 220 h108 l34 34 v88 H946z" fill="#EDF4FF" stroke="#0A66FF" stroke-width="3"/>
+    <path d="M1054 220 v34 h34" fill="none" stroke="#0A66FF" stroke-width="3"/>
+    <text x="972" y="304" font-size="28" font-weight="700" fill="#0A66FF">.ZIP</text>
+    <text x="892" y="374" font-size="20" fill="#4C6073">Agent tự index screen/state</text>
+    <text x="892" y="404" font-size="20" fill="#4C6073">và tiếp tục Stage 3.</text>
+  </g>
+</svg>
