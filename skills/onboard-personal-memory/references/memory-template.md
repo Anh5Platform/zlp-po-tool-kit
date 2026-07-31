@@ -73,6 +73,7 @@ Use this template when drafting portable AI memory. Omit empty sections and keep
 ## Integration Setup (Optional)
 - Requested integration and intended job:
 - Approved local tooling or documentation path:
+- Credential inventory: service | non-secret configuration names | local configuration target | readiness status.
 - Credential handling: user configures locally; no secret was shared or stored.
 - Readiness and next non-secret action:
 
