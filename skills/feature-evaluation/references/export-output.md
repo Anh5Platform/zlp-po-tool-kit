@@ -4,11 +4,7 @@ Use this mode only when the user says “export”, “lưu file”, “xuất f
 
 ## Destination and names
 
-Save all files to:
-
-```text
-~/Documents/report/
-```
+Save files to the requester-approved directory. Use a workspace-relative `reports/` directory by default when no destination has been specified.
 
 Use the same base name:
 
@@ -18,7 +14,7 @@ YYYY-MM-DD_feature-eval-<slug>
 
 Normalise `<slug>` to lowercase ASCII hyphen-case. Avoid customer identifiers, credentials, or confidential values in filenames.
 
-If the environment cannot write outside the workspace, request approval for this exact directory. Do not silently use another location.
+If the requested location is unavailable or outside the permitted workspace, explain the constraint and request an approved alternative. Do not silently use another location.
 
 ## Full report structure
 

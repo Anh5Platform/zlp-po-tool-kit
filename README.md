@@ -200,7 +200,7 @@ Prepares initiatives and proposals for leadership discussion as an evidence-base
 
 #### feature-evaluation
 
-Reviews a proposed product feature in any domain before prioritisation or a scope and timeline commitment. It assesses viability separately from customer, technology, data, operations, stakeholder, security, compliance, and domain-specific risks; blocks unsupported verdicts and P1 findings; and supports Quick review, one-question-at-a-time Stress test, document export, and Confluence publication.
+Reviews a proposed product feature, including fintech features, before prioritisation or a scope, timeline, or delivery commitment. It assesses viability separately from customer, technology, data, operations, stakeholder, security, compliance, and domain-specific risks; triages bugs separately; supports evidence-based batch prioritisation; blocks unsupported verdicts and P1 findings; and supports Quick review, one-question-at-a-time Stress test, document export, and Confluence publication.
 
 #### onboard-personal-memory
 
