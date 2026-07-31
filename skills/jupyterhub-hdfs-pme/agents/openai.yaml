@@ -1,6 +1,0 @@
-interface:
-  display_name: "JupyterHub HDFS PME"
-  short_description: "Deprecated version-2 PME execution adapter"
-  default_prompt: "Use $jupyterhub-hdfs-pme only with my preserved, validated version-2 handoff; do not create a new legacy workflow."
-policy:
-  allow_implicit_invocation: false

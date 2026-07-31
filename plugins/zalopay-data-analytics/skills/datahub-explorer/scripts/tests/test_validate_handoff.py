@@ -177,7 +177,7 @@ class HandoffTests(unittest.TestCase):
 
     def test_target_must_be_orchestrator(self) -> None:
         handoff = valid_handoff()
-        handoff["target_skill"] = "jupyter-skill"
+        handoff["target_skill"] = "legacy-executor"
         self.assertEqual(handoff_module.validate_handoff(handoff)["status"], "BLOCKED")
 
     def test_hash_change_requires_new_approval(self) -> None:

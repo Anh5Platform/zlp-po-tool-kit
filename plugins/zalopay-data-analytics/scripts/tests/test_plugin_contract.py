@@ -52,11 +52,6 @@ class PluginContractTests(unittest.TestCase):
         self.assertEqual(entry["policy"]["installation"], "AVAILABLE")
         self.assertEqual(entry["policy"]["authentication"], "ON_INSTALL")
 
-    def test_standalone_compatibility_skills_are_not_bundled(self) -> None:
-        names = {path.name for path in (PLUGIN / "skills").iterdir() if path.is_dir()}
-        self.assertNotIn("jupyter-skill", names)
-        self.assertNotIn("jupyterhub-hdfs-pme", names)
-
     def test_setup_requires_only_two_tokens(self) -> None:
         config = json.loads((PLUGIN / ".mcp.json").read_text(encoding="utf-8"))
         servers = config["mcpServers"]
@@ -84,7 +79,6 @@ class PluginContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("zalopay-data-analytics", explorer)
-        self.assertNotIn("Use `jupyter-skill` as the safety gate", explorer)
 
 
 if __name__ == "__main__":

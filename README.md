@@ -64,13 +64,11 @@ public OpenAI Plugins Directory.
 | `data-processing-helper` | Domain-neutral reasoning component | Bundled; owns metric contracts, MECE decomposition, formulas, validation plans, and interpretation |
 | `datahub-explorer` | Governed query planner | Bundled; owns source selection, exact preview, canonical hash, and approval handoff |
 | `build-datahub-catalog` | Governed metadata foundation | Bundled; owns dataset identity, schema, paths, partitions, semantics, classifications, joins, freshness, and domain packs |
-| `jupyter-skill` | Standalone portable compatibility workflow | Not bundled; retains a stricter non-PII, aggregate-only workflow for explicit independent use |
-| `jupyterhub-hdfs-pme` | Deprecated version-2 compatibility adapter | Not bundled; retained only for preserved legacy handoffs and must not receive new plugin work |
 | Jupyter and PME MCP servers | Private execution capability | Bundled as MCP configuration and scripts; they are not public skills |
 
 The previous `analyze-product-data` skill is superseded by the
 `zalopay-data-analytics` orchestrator. New integrations must target the plugin
-chain above rather than either standalone Jupyter compatibility skill.
+chain above.
 
 ## The problem
 
@@ -122,32 +120,6 @@ Example:
 > aggregate query before execution, and return only validated drivers,
 > caveats, and recommended next actions.
 
-#### jupyter-skill
-
-Turns a product data question into a bounded, read-only Jupyter analysis with
-an explicit query plan, deterministic validation, small validated aggregate
-chat results, and a provenance manifest for file delivery.
-It supports local Python, remote Jupyter, and distributed-data execution
-profiles without embedding private infrastructure or credentials.
-
-The skill treats every unclassified field as PII, blocks individual-scoped
-analysis, and does not allow PII in selection, filters, joins, grouping,
-sampling, logs, or output. It creates a CSV only when the complete result is
-within the approved row and byte limits; otherwise it explains why a file
-cannot be created and asks for a narrower query plan.
-
-This remains an explicit, independent aggregate-only compatibility skill. It
-is not bundled by the `zalopay-data-analytics` plugin, is not called by
-`data-processing-helper`, and must not be inserted into the plugin execution
-chain.
-
-Example:
-
-> Use $jupyter-skill to prepare a read-only weekly product-events analysis.
-> Validate every field as non-PII, show me the query plan before execution, and
-> create a CSV only if the complete validated result is within the approved
-> export limits.
-
 #### contribute-po-toolkit-skill
 
 Validates and prepares a local Agent Skill for safe contribution to this repository. It checks the current catalogue for overlap, assesses product value and critical-thinking quality, screens for confidential material, normalises the skill into the repository structure, and prepares a focused branch push.
@@ -178,14 +150,6 @@ Uses `build-datahub-catalog` to select governed sources and pinned schemas,
 then creates an exact bounded aggregate, validation, or sample preview. It
 binds human confirmation to the preview hash and hands the approved plan to
 `zalopay-data-analytics`; it never executes Jupyter or interprets results.
-
-#### jupyterhub-hdfs-pme
-
-Deprecated compatibility adapter for preserved version-2 aggregate-only
-handoffs. It is not bundled by the `zalopay-data-analytics` plugin and must
-not be selected for new analysis requests; the plugin orchestrator owns
-Jupyter execution, authorised PII handling, sampling, validation, and
-delivery.
 
 #### build-datahub-catalog
 
