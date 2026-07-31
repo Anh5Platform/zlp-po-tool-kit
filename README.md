@@ -24,6 +24,52 @@ If you later want help with Jira or Confluence, use this prompt. Do not paste pa
 
 Connecting an external service is optional. You can use every core skill without it.
 
+### ZaloPay Data Analytics plugin
+
+The installable plugin is under
+[`plugins/zalopay-data-analytics`](plugins/zalopay-data-analytics). Its public
+skill chain is:
+
+`zalopay-data-analytics → data-processing-helper + datahub-explorer → build-datahub-catalog`
+
+The plugin bundles Jupyter MCP and an internal PME secret bridge. During plugin
+setup, configure only `JUPYTERHUB_TOKEN` and `PME_TOKEN` in the protected
+environment used by Codex; never paste either value into chat. The JupyterHub
+host is fixed to `http://10.60.37.95:8000`, and the launcher resolves the user
+identity and starts the user's server automatically.
+
+If the host is unreachable, request access using the
+[ZaloPay Jupyter access guide](https://confluence.zalopay.vn/pages/viewpage.action?spaceKey=DataServices&title=User+access+Jupyter).
+
+To install from this repository:
+
+```bash
+codex plugin marketplace add anhnguyen765/zlp-po-tool-kit
+codex plugin add zalopay-data-analytics@zlp-po-tool-kit
+```
+
+Start a new Codex session after installation so the four bundled skills and
+two MCP servers are loaded.
+
+The repo marketplace is a team distribution catalog, not a submission to the
+public OpenAI Plugins Directory.
+
+#### Data analytics skill ownership
+
+| Skill or capability | Release role | Relationship to the plugin |
+| --- | --- | --- |
+| `zalopay-data-analytics` | Current orchestrator | Bundled; owns approval, authorisation, Jupyter MCP execution, validation, and delivery |
+| `data-processing-helper` | Domain-neutral reasoning component | Bundled; owns metric contracts, MECE decomposition, formulas, validation plans, and interpretation |
+| `datahub-explorer` | Governed query planner | Bundled; owns source selection, exact preview, canonical hash, and approval handoff |
+| `build-datahub-catalog` | Governed metadata foundation | Bundled; owns dataset identity, schema, paths, partitions, semantics, classifications, joins, freshness, and domain packs |
+| `jupyter-skill` | Standalone portable compatibility workflow | Not bundled; retains a stricter non-PII, aggregate-only workflow for explicit independent use |
+| `jupyterhub-hdfs-pme` | Deprecated version-2 compatibility adapter | Not bundled; retained only for preserved legacy handoffs and must not receive new plugin work |
+| Jupyter and PME MCP servers | Private execution capability | Bundled as MCP configuration and scripts; they are not public skills |
+
+The previous `analyze-product-data` skill is superseded by the
+`zalopay-data-analytics` orchestrator. New integrations must target the plugin
+chain above rather than either standalone Jupyter compatibility skill.
+
 ## The problem
 
 PO/PM work contains repeated, high-effort tasks: framing ambiguous problems, planning discovery, turning evidence into decisions, writing requirements, and preparing delivery. Generic AI can accelerate drafts, but it often makes weak assumptions invisible and produces polished output without sufficient evidence.
@@ -53,24 +99,23 @@ The toolkit favours a small validated catalogue over a broad catalogue of untest
 
 ### Available
 
-#### analyze-product-data
+#### zalopay-data-analytics
 
 Provides one governed entry point from a PO or PM question to a
 decision-ready analysis. It selects among metric diagnosis, measurement
 design, and leadership readout; clarifies business definitions; decomposes
 the problem; and orchestrates the toolkit's catalogue, DataHub, Jupyter,
-privacy, validation, and reasoning skills without duplicating their
-authority.
+validation, and reasoning skills. It owns Jupyter MCP execution.
 
 Data-backed work is bound to an exact human-approved query hash from source
-selection through execution and delivery. The skill blocks PII,
-individual-scoped analysis, unclassified fields, incomplete results, missing
-provenance, and partial CSV exports. A KPI framework can finish without a
-query when no baseline is requested.
+selection through execution and delivery. It allows bounded row samples and
+authorised PII processing, with a query-bound runner authorisation receipt
+for restricted fields, sampling, or local materialisation. Aggregate chat is
+the default; CSV and HTML require an explicit request.
 
 Example:
 
-> Use $analyze-product-data to diagnose why weekly completion changed.
+> Use $zalopay-data-analytics to diagnose why weekly completion changed.
 > Confirm the metric and grain, find governed sources, show me the exact
 > aggregate query before execution, and return only validated drivers,
 > caveats, and recommended next actions.
@@ -89,10 +134,10 @@ sampling, logs, or output. It creates a CSV only when the complete result is
 within the approved row and byte limits; otherwise it explains why a file
 cannot be created and asks for a narrower query plan.
 
-`data-processing-helper` can delegate query execution to this skill when the
-analysis is population-level and every accessed field has approved non-PII
-evidence. Person-level or PII requests remain blocked even when another
-workflow or runtime would otherwise permit them.
+This remains an explicit, independent aggregate-only compatibility skill. It
+is not bundled by the `zalopay-data-analytics` plugin, is not called by
+`data-processing-helper`, and must not be inserted into the plugin execution
+chain.
 
 Example:
 
@@ -121,36 +166,38 @@ After cloning, ask the AI client to follow [Tableau MCP portable setup](TABLEAU_
 
 #### data-processing-helper
 
-Turns a Product Owner's short, under-specified analysis question into a rigorous, MECE-structured, fully-verified interactive HTML analysis. It classifies the problem, batch-clarifies every definition with the PO before running, decomposes the question into a MECE tree, maps each leaf to data sources, and enforces a verification checklist so every number traces back to a query. It is a reasoning workflow only—the actual data connection and query execution are delegated to a separate connector skill. It ships generic catalogue and behaviour-map templates that each team replaces with its own private paths and event IDs.
+Produces a domain-neutral metric contract, MECE tree, formulas, validation
+plan, and post-query interpretation. It does not select datasets, embed
+domain mappings, call MCP/Jupyter, or choose CSV/HTML delivery.
 
 #### datahub-explorer
 
-Orchestrates `build-datahub-catalog` and `jupyter-skill` as one approval-gated
-workflow. It discovers governed source candidates and pinned schemas first,
-builds an exact bounded query preview, binds human confirmation to the
-preview hash, then delegates only the approved non-PII query to Jupyter. It
-supports catalog-validation checks and population-level aggregate analysis,
-with validated results returned in chat or as a complete CSV.
+Uses `build-datahub-catalog` to select governed sources and pinned schemas,
+then creates an exact bounded aggregate, validation, or sample preview. It
+binds human confirmation to the preview hash and hands the approved plan to
+`zalopay-data-analytics`; it never executes Jupyter or interprets results.
 
 #### jupyterhub-hdfs-pme
 
-Provides the source-specific execution adapter for approved HDFS queries. It
-guides users through safe Jupyter and PME credential onboarding, checks
-connector readiness without revealing values, translates only a validated
-DataHub Explorer handoff into bounded PySpark, applies plain or PME read
-mechanics, and returns result metadata to `jupyter-skill` for authoritative
-validation and delivery. Private cluster configuration and credentials stay
-outside the repository.
+Deprecated compatibility adapter for preserved version-2 aggregate-only
+handoffs. It is not bundled by the `zalopay-data-analytics` plugin and must
+not be selected for new analysis requests; the plugin orchestrator owns
+Jupyter execution, authorised PII handling, sampling, validation, and
+delivery.
 
 #### build-datahub-catalog
 
-Builds a governed, reusable DataHub knowledge base and turns product questions into evidence-backed data-sourcing plans. It separates stable dataset identity from versioned paths and schemas, applies fact-specific authority, ranks candidate sources with an explainable ambiguity-safe workflow, conditionally enriches business meaning from approved documentation, and prepares bounded validation requests without querying row data. Organisational paths, schemas, standards profiles, and catalog records remain in an approved private repository.
+Builds a domain-neutral governed DataHub knowledge base and returns
+evidence-backed source candidates. It separates stable dataset identity from
+versioned paths and schemas, carries event semantics, joins,
+classifications, freshness, and optional domain packs, and never queries row
+data or creates executable previews.
 
 Before using it, prepare the product decision, metric or event definition,
-grain, time range and timezone, known data sources, privacy constraints, an
-approved private catalog root, and an approved standards profile. If the
-catalog or profile is unavailable, ask for a draft discovery plan and expect
-`NOT_READY`; the skill must not invent a dataset or relax governance limits.
+grain, time range and timezone, known data sources, and privacy constraints.
+An approved catalog root or standards profile is required only when
+persisting reusable organisational truth; read-only DataHub discovery may
+proceed through an approved authenticated surface.
 Never paste credentials, cookies, tokens, or private catalog content into a
 public chat or repository. See the
 [complete workflow and boundaries](skills/build-datahub-catalog/SKILL.md).
@@ -176,8 +223,8 @@ public chat or repository. See the
 > and [source B] on [join keys] for [time range and timezone]. Check schema
 > snapshot coverage, casts, cardinality, null and duplicate risks, authority,
 > and privacy controls using [approved catalog root] and [approved standards
-> profile]. If evidence is insufficient, prepare an aggregate-only bounded
-> validation request for an authorised executor; do not request raw samples.
+> profile]. Return the pinned relationship evidence and unresolved gaps to
+> `datahub-explorer`; do not execute or sample row data in the catalog skill.
 
 </details>
 

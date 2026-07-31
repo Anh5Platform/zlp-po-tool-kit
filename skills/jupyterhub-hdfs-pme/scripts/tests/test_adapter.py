@@ -261,28 +261,16 @@ class ReadinessTests(unittest.TestCase):
 
 
 class ExecutionTests(unittest.TestCase):
-    def test_complete_explorer_jupyter_adapter_gate_chain(self) -> None:
+    def test_legacy_v2_handoff_is_rejected_by_current_explorer(self) -> None:
         skills = SCRIPTS.parents[1]
         explorer = load_module(
             "explorer_handoff_validator",
             skills / "datahub-explorer" / "scripts" / "validate_handoff.py",
         )
-        jupyter = load_module(
-            "jupyter_query_validator",
-            skills / "jupyter-skill" / "scripts" / "validate_query_plan.py",
-        )
         handoff = safe_handoff()
         handoff_report = explorer.validate_handoff(handoff)
-        query_report = jupyter.validate_plan(handoff["query_plan"], safe_profile())
-        self.assertEqual(handoff_report["status"], "PASS", handoff_report)
-        self.assertEqual(query_report["status"], "PASS", query_report)
-        execution_report = validate_execution_spec.validate_execution(
-            handoff, handoff_report, query_report
-        )
-        self.assertEqual(execution_report["status"], "PASS", execution_report)
-        program = render_pyspark.render_program(handoff)
-        compile(program, "approved-query.py", "exec")
-        self.assertIn(handoff["execution_request"]["query_spec_hash"], program)
+        self.assertEqual(handoff_report["status"], "BLOCKED", handoff_report)
+        self.assertFalse(handoff_report["handoff_allowed"])
 
     def test_approved_aggregate_renders_exact_fields_and_partitions(self) -> None:
         handoff = safe_handoff()

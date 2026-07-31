@@ -1,0 +1,4 @@
+interface:
+  display_name: "Data Processing Helper"
+  short_description: "Build domain-neutral analysis contracts"
+  default_prompt: "Use $data-processing-helper to define the metric contract, MECE tree, formulas, and validation plan."

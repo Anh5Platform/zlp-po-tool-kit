@@ -1,10 +1,14 @@
 ---
 name: jupyterhub-hdfs-pme
-description: Execute an approved, governed Jupyter query plan against HDFS through a remote Spark kernel, including plain or PME-encrypted Parquet. Use after datahub-explorer and jupyter-skill have pinned sources, validated non-PII fields, shown an exact query preview, and recorded human confirmation. Also use to guide users through safe Jupyter and PME token onboarding without placing credential values in chat or notebook cells.
+description: Deprecated standalone compatibility adapter for preserved version-2 DataHub/Jupyter handoffs. Use only when explicitly invoked with an existing validated v2 artifact. Do not use for new analysis requests or inside the zalopay-data-analytics plugin, whose orchestrator owns Jupyter MCP execution, authorised PII handling, sampling, validation, and delivery.
 license: MIT
 ---
 
 # JupyterHub HDFS PME Execution Adapter
+
+> Deprecated compatibility boundary: this skill is not bundled by `zalopay-data-analytics`. Its
+> version-2 handoff and aggregate-only privacy contract remain only for preserved independent
+> workflows. Do not create a new v2 handoff to use this adapter.
 
 Execute only an approved DataHub Explorer handoff whose Jupyter query-plan report is `PASS`.
 Without those artifacts, return `BLOCKED`. Never translate the user's original prose directly into

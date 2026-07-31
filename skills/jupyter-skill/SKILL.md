@@ -1,6 +1,6 @@
 ---
 name: jupyter-skill
-description: Turn a product data question into a safe, read-only Jupyter analysis with an explicit query plan, non-PII field gate, bounded execution, deterministic validation, and a CSV delivery decision. Use when a PO or PM needs to count, aggregate, filter, join, sample, or extract approved non-PII data through a local or remote Jupyter kernel. Block the query when any requested field is PII or lacks approved classification evidence, and refuse CSV creation when the result exceeds the execution profile's row or byte limit.
+description: Standalone portable compatibility workflow for safe, read-only, non-PII Jupyter analysis with an explicit query plan, bounded execution, deterministic validation, and CSV delivery limits. Use only when explicitly requested for an independent local or remote Jupyter workflow. Do not insert it into a plugin whose orchestrator already owns execution, sampling, authorisation, validation, and delivery.
 license: MIT
 ---
 
@@ -8,6 +8,10 @@ license: MIT
 
 Turn a product question into a validated, non-PII result through a Jupyter
 kernel. Keep the workflow read-only. Do not query or output PII.
+
+This is a standalone compatibility workflow. Do not use it as an internal
+component of an orchestrated analytics plugin that already owns the execution
+lifecycle.
 
 ## Required capabilities
 

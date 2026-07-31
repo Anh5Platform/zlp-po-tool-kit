@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Governed DataHub Catalog"
+  short_description: "Discover and govern reusable DataHub sources"
+  default_prompt: "Use $build-datahub-catalog to discover governed source candidates with pinned schema, joins, classifications, and evidence."

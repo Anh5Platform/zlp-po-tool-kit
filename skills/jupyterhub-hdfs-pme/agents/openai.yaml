@@ -1,4 +1,6 @@
 interface:
   display_name: "JupyterHub HDFS PME"
-  short_description: "Run approved Spark and PME queries safely"
-  default_prompt: "Use $jupyterhub-hdfs-pme only after $datahub-explorer and $jupyter-skill approve my exact query preview; guide credential onboarding if needed, execute the approved Spark query, and return validated chat or CSV results."
+  short_description: "Deprecated version-2 PME execution adapter"
+  default_prompt: "Use $jupyterhub-hdfs-pme only with my preserved, validated version-2 handoff; do not create a new legacy workflow."
+policy:
+  allow_implicit_invocation: false

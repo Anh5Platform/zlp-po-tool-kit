@@ -1,4 +1,0 @@
-interface:
-  display_name: "Analyze Product Data"
-  short_description: "Governed product analytics from question to decision"
-  default_prompt: "Use $analyze-product-data to turn my product question into a governed analysis plan, approved query, validated result, and decision-ready readout."

@@ -1,0 +1,49 @@
+{
+  "profile_version": 1,
+  "authority_by_fact": {
+    "canonical_identity": ["datahub_metadata"],
+    "path": ["datahub_metadata"],
+    "schema": ["avsc_schema", "datahub_metadata"],
+    "lifecycle_status": ["datahub_metadata"],
+    "business_meaning": ["confluence_page", "steward_review"],
+    "use_case": ["confluence_page", "steward_review"],
+    "owner": ["confluence_page", "datahub_metadata"],
+    "documentation": ["confluence_page"],
+    "value_domain": ["bounded_query"],
+    "join_validation": ["bounded_query"]
+  },
+  "confluence_enrichment": {
+    "mode": "conditional",
+    "triggers": [
+      "missing_business_meaning",
+      "stale_business_evidence",
+      "ambiguous_owner",
+      "user_requested"
+    ]
+  },
+  "bounded_query": {
+    "allowed_checks": ["value_domain", "join_validation"],
+    "aggregate_only": true,
+    "row_samples_allowed": false,
+    "max_partitions": 31
+  },
+  "privacy": {
+    "classifications": ["none", "internal_identifier"],
+    "rules": [
+      {
+        "classification": "none",
+        "purposes": ["aggregation"],
+        "allowed_handling": ["aggregate_in_approved_environment"],
+        "export_policy": ["aggregate_only"],
+        "minimization": ["drop_after_aggregate"]
+      },
+      {
+        "classification": "internal_identifier",
+        "purposes": ["deduplication"],
+        "allowed_handling": ["aggregate_in_approved_environment"],
+        "export_policy": ["prohibited"],
+        "minimization": ["drop_after_aggregate"]
+      }
+    ]
+  }
+}

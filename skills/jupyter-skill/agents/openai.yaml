@@ -1,4 +1,6 @@
 interface:
   display_name: "Jupyter Skill"
-  short_description: "Run bounded, non-PII product analysis in Jupyter"
+  short_description: "Standalone bounded non-PII Jupyter analysis"
   default_prompt: "Use $jupyter-skill to plan and run a read-only, non-PII Jupyter analysis and deliver a validated CSV only when it is within the configured limits."
+policy:
+  allow_implicit_invocation: false
