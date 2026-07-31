@@ -6,6 +6,12 @@ It is built for recurring PO work: discovery, prioritisation, requirements, anal
 
 ## Start here
 
+### How to set up your Local AI agent
+
+> Clone [github.com/anhnguyen765/zlp-po-tool-kit](https://github.com/anhnguyen765/zlp-po-tool-kit) and set working directory of this project and its future chat into ~/[new folder name] and install the included skills after cloning the repo done.
+
+### Onboarding
+
 Use onboarding to create a safe, portable working context for your AI assistant:
 
 > Use `$onboard-personal-memory` to help me set up ongoing AI support for my Product Owner work. I work on [product area] and need help with [recurring responsibilities]. Communicate in [preferred language and style], challenge assumptions, and state uncertainty clearly.
@@ -32,6 +38,10 @@ Bring a real decision or task next. The skills are designed to surface evidence 
 | [`enforce-repository-governance`](skills/enforce-repository-governance/SKILL.md) | Audit or establish protected-branch and pull-request contribution controls. |
 
 ## Setup and integrations
+
+Tell your AI Agent to run the credential setup to access Jira, Confluence, or other toolings.
+
+> Set up my credentials for Jira and Confluence
 
 - For local Jira and Confluence read access, follow [SETUP.md](SETUP.md).
 - For Tableau MCP, follow [TABLEAU_MCP_SETUP.md](TABLEAU_MCP_SETUP.md).
