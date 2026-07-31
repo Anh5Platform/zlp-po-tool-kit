@@ -1,6 +1,6 @@
-# Zalopay PO Toolkit
+# ZaloPay PO Toolkit
 
-Practical AI skills for Zalopay Product Owners and product teams. The toolkit helps turn ambiguous work into evidence-backed product decisions, clear delivery artefacts, and safer operational hand-offs—while keeping accountable decisions with people.
+Practical AI skills for ZaloPay Product Owners and product teams. The toolkit helps turn ambiguous work into evidence-backed product decisions, clear delivery artefacts, and safer operational hand-offs—while keeping accountable decisions with people.
 
 It is built for recurring PO work: discovery, prioritisation, requirements, analytics, stakeholder alignment, design hand-off, and operational readiness.
 
@@ -36,6 +36,7 @@ Bring a real decision or task next. The skills are designed to surface evidence 
 - For local Jira and Confluence read access, follow [SETUP.md](SETUP.md).
 - For Tableau MCP, follow [TABLEAU_MCP_SETUP.md](TABLEAU_MCP_SETUP.md).
 - For optional Jira, Confluence, Tableau, Jupyter, or PME readiness, start with the [onboarding integration guide](skills/onboard-personal-memory/references/integration-setup.md).
+- To maintain reusable personal context without mixing it with task details, use the [context and memory guide](docs/USER-CONTEXT-AND-MEMORY.md).
 
 Keep credentials in approved local secret storage or Git-ignored configuration. Never paste keys, tokens, customer data, or private links into AI chat or Git.
 
@@ -47,7 +48,7 @@ The toolkit favours a small, validated catalogue over generic prompts. Read the 
 
 ## Acknowledgements
 
-Thank you to **nguyentt7, anhdq5, anhnhm3, tintk**, and the wider Zalo[ay PO Toolkit contributor community for the effort, feedback, and stewardship that make this project useful for Zalopay POs.
+Thank you to **nguyentt7, anhdq5, anhnhm3, tintk**, and the wider ZaloPay PO Toolkit contributor community for the effort, feedback, and stewardship that make this project useful for ZaloPay POs.
 
 ## Licence
 
